@@ -1,0 +1,563 @@
+{
+  "note": "Sensitivity check only. This is not the reported result. See README.md.",
+  "reported": {
+    "weak": 26,
+    "designs": 46,
+    "weak_percent": 56.5,
+    "verdict": "REVISE"
+  },
+  "with_added_kills": {
+    "weak": 24,
+    "designs": 46,
+    "weak_percent": 52.2,
+    "verdict": "REVISE"
+  },
+  "designs_that_cross_the_floor": {
+    "accu": [
+      93.75,
+      95.8333
+    ],
+    "multi_pipe_8bit": [
+      94.1176,
+      95.2381
+    ]
+  },
+  "reset_conditions": {
+    "total": 72,
+    "matched_by_generator": 4
+  },
+  "added_mutants_by_kind": {
+    "assignment": {
+      "killed_by_simulation": 61,
+      "survived": 55
+    },
+    "bitwise": {
+      "survived": 4
+    },
+    "comparison": {
+      "killed_by_simulation": 13,
+      "survived": 2
+    },
+    "enable": {
+      "killed_by_simulation": 2,
+      "survived": 1
+    },
+    "increment": {
+      "killed_by_simulation": 28,
+      "survived": 5
+    },
+    "logic": {
+      "killed_by_simulation": 9
+    },
+    "reset": {
+      "indeterminate": 5,
+      "killed_by_simulation": 60,
+      "survived": 3
+    }
+  },
+  "per_design": {
+    "JC_counter": {
+      "reported": {
+        "killed": 3,
+        "observable_survivors": 0
+      },
+      "reported_rate": 100.0,
+      "added_mutants": {
+        "killed_by_simulation": 1
+      },
+      "rate_with_added_kills": 100.0
+    },
+    "LFSR": {
+      "reported": {
+        "killed": 5,
+        "observable_survivors": 0
+      },
+      "reported_rate": 100.0,
+      "added_mutants": {},
+      "rate_with_added_kills": 100.0
+    },
+    "LIFObuffer": {
+      "reported": {
+        "killed": 18,
+        "observable_survivors": 5
+      },
+      "reported_rate": 78.2609,
+      "added_mutants": {
+        "killed_by_simulation": 3
+      },
+      "rate_with_added_kills": 80.7692
+    },
+    "RAM": {
+      "reported": {
+        "killed": 3,
+        "observable_survivors": 2
+      },
+      "reported_rate": 60.0,
+      "added_mutants": {
+        "killed_by_simulation": 3,
+        "survived": 1
+      },
+      "rate_with_added_kills": 75.0
+    },
+    "ROM": {
+      "reported": {
+        "killed": 5,
+        "observable_survivors": 0
+      },
+      "reported_rate": 100.0,
+      "added_mutants": {},
+      "rate_with_added_kills": 100.0
+    },
+    "accu": {
+      "reported": {
+        "killed": 15,
+        "observable_survivors": 1
+      },
+      "reported_rate": 93.75,
+      "added_mutants": {
+        "killed_by_simulation": 8,
+        "survived": 3
+      },
+      "rate_with_added_kills": 95.8333
+    },
+    "adder_16bit": {
+      "reported": {
+        "killed": 2,
+        "observable_survivors": 0
+      },
+      "reported_rate": 100.0,
+      "added_mutants": {},
+      "rate_with_added_kills": 100.0
+    },
+    "adder_32bit": {
+      "reported": {
+        "killed": 14,
+        "observable_survivors": 1
+      },
+      "reported_rate": 93.3333,
+      "added_mutants": {
+        "survived": 4
+      },
+      "rate_with_added_kills": 93.3333
+    },
+    "adder_8bit": {
+      "reported": {
+        "killed": 0,
+        "observable_survivors": 1
+      },
+      "reported_rate": 0.0,
+      "added_mutants": {
+        "killed_by_simulation": 1
+      },
+      "rate_with_added_kills": 50.0
+    },
+    "adder_bcd": {
+      "reported": {
+        "killed": 5,
+        "observable_survivors": 0
+      },
+      "reported_rate": 100.0,
+      "added_mutants": {},
+      "rate_with_added_kills": 100.0
+    },
+    "adder_pipe_64bit": {
+      "reported": {
+        "killed": 31,
+        "observable_survivors": 0
+      },
+      "reported_rate": 100.0,
+      "added_mutants": {
+        "indeterminate": 1,
+        "killed_by_simulation": 15,
+        "survived": 4
+      },
+      "rate_with_added_kills": 100.0
+    },
+    "alu": {
+      "reported": {
+        "killed": 35,
+        "observable_survivors": 13
+      },
+      "reported_rate": 72.9167,
+      "added_mutants": {},
+      "rate_with_added_kills": 72.9167
+    },
+    "barrel_shifter": {
+      "reported": {
+        "killed": 1,
+        "observable_survivors": 0
+      },
+      "reported_rate": 100.0,
+      "added_mutants": {},
+      "rate_with_added_kills": 100.0
+    },
+    "calendar": {
+      "reported": {
+        "killed": 11,
+        "observable_survivors": 0
+      },
+      "reported_rate": 100.0,
+      "added_mutants": {
+        "killed_by_simulation": 19,
+        "survived": 3
+      },
+      "rate_with_added_kills": 100.0
+    },
+    "comparator_3bit": {
+      "reported": {
+        "killed": 4,
+        "observable_survivors": 0
+      },
+      "reported_rate": 100.0,
+      "added_mutants": {},
+      "rate_with_added_kills": 100.0
+    },
+    "comparator_4bit": {
+      "reported": {
+        "killed": 5,
+        "observable_survivors": 1
+      },
+      "reported_rate": 83.3333,
+      "added_mutants": {
+        "killed_by_simulation": 1
+      },
+      "rate_with_added_kills": 85.7143
+    },
+    "counter_12": {
+      "reported": {
+        "killed": 3,
+        "observable_survivors": 1
+      },
+      "reported_rate": 75.0,
+      "added_mutants": {
+        "killed_by_simulation": 3,
+        "survived": 1
+      },
+      "rate_with_added_kills": 85.7143
+    },
+    "div_16bit": {
+      "reported": {
+        "killed": 10,
+        "observable_survivors": 0
+      },
+      "reported_rate": 100.0,
+      "added_mutants": {
+        "killed_by_simulation": 1
+      },
+      "rate_with_added_kills": 100.0
+    },
+    "edge_detect": {
+      "reported": {
+        "killed": 0,
+        "observable_survivors": 8
+      },
+      "reported_rate": 0.0,
+      "added_mutants": {
+        "survived": 9
+      },
+      "rate_with_added_kills": 0.0
+    },
+    "fixed_point_adder": {
+      "reported": {
+        "killed": 0,
+        "observable_survivors": 16
+      },
+      "reported_rate": 0.0,
+      "added_mutants": {},
+      "rate_with_added_kills": 0.0
+    },
+    "fixed_point_substractor": {
+      "reported": {
+        "killed": 0,
+        "observable_survivors": 16
+      },
+      "reported_rate": 0.0,
+      "added_mutants": {},
+      "rate_with_added_kills": 0.0
+    },
+    "float_multi": {
+      "reported": {
+        "killed": 33,
+        "observable_survivors": 49
+      },
+      "reported_rate": 40.2439,
+      "added_mutants": {
+        "killed_by_simulation": 3,
+        "survived": 17
+      },
+      "rate_with_added_kills": 42.3529
+    },
+    "freq_div": {
+      "reported": {
+        "killed": 12,
+        "observable_survivors": 0
+      },
+      "reported_rate": 100.0,
+      "added_mutants": {
+        "killed_by_simulation": 12,
+        "survived": 2
+      },
+      "rate_with_added_kills": 100.0
+    },
+    "freq_divbyeven": {
+      "reported": {
+        "killed": 7,
+        "observable_survivors": 0
+      },
+      "reported_rate": 100.0,
+      "added_mutants": {
+        "killed_by_simulation": 5
+      },
+      "rate_with_added_kills": 100.0
+    },
+    "freq_divbyfrac": {
+      "reported": {
+        "killed": 18,
+        "observable_survivors": 0
+      },
+      "reported_rate": 100.0,
+      "added_mutants": {
+        "killed_by_simulation": 8,
+        "survived": 2
+      },
+      "rate_with_added_kills": 100.0
+    },
+    "freq_divbyodd": {
+      "reported": {
+        "killed": 15,
+        "observable_survivors": 0
+      },
+      "reported_rate": 100.0,
+      "added_mutants": {
+        "killed_by_simulation": 12
+      },
+      "rate_with_added_kills": 100.0
+    },
+    "fsm": {
+      "reported": {
+        "killed": 19,
+        "observable_survivors": 5
+      },
+      "reported_rate": 79.1667,
+      "added_mutants": {
+        "killed_by_simulation": 9,
+        "survived": 1
+      },
+      "rate_with_added_kills": 84.8485
+    },
+    "instr_reg": {
+      "reported": {
+        "killed": 6,
+        "observable_survivors": 2
+      },
+      "reported_rate": 75.0,
+      "added_mutants": {
+        "killed_by_simulation": 1,
+        "survived": 1
+      },
+      "rate_with_added_kills": 77.7778
+    },
+    "multi_16bit": {
+      "reported": {
+        "killed": 14,
+        "observable_survivors": 4
+      },
+      "reported_rate": 77.7778,
+      "added_mutants": {
+        "killed_by_simulation": 7,
+        "survived": 4
+      },
+      "rate_with_added_kills": 84.0
+    },
+    "multi_8bit": {
+      "reported": {
+        "killed": 7,
+        "observable_survivors": 0
+      },
+      "reported_rate": 100.0,
+      "added_mutants": {
+        "killed_by_simulation": 1
+      },
+      "rate_with_added_kills": 100.0
+    },
+    "multi_booth_8bit": {
+      "reported": {
+        "killed": 9,
+        "observable_survivors": 0
+      },
+      "reported_rate": 100.0,
+      "added_mutants": {
+        "killed_by_simulation": 5
+      },
+      "rate_with_added_kills": 100.0
+    },
+    "multi_pipe_4bit": {
+      "reported": {
+        "killed": 8,
+        "observable_survivors": 1
+      },
+      "reported_rate": 88.8889,
+      "added_mutants": {
+        "killed_by_simulation": 2
+      },
+      "rate_with_added_kills": 90.9091
+    },
+    "multi_pipe_8bit": {
+      "reported": {
+        "killed": 16,
+        "observable_survivors": 1
+      },
+      "reported_rate": 94.1176,
+      "added_mutants": {
+        "indeterminate": 1,
+        "killed_by_simulation": 4
+      },
+      "rate_with_added_kills": 95.2381
+    },
+    "parallel2serial": {
+      "reported": {
+        "killed": 7,
+        "observable_survivors": 0
+      },
+      "reported_rate": 100.0,
+      "added_mutants": {
+        "indeterminate": 1,
+        "killed_by_simulation": 1
+      },
+      "rate_with_added_kills": 100.0
+    },
+    "pe": {
+      "reported": {
+        "killed": 3,
+        "observable_survivors": 0
+      },
+      "reported_rate": 100.0,
+      "added_mutants": {
+        "killed_by_simulation": 1
+      },
+      "rate_with_added_kills": 100.0
+    },
+    "pulse_detect": {
+      "reported": {
+        "killed": 21,
+        "observable_survivors": 3
+      },
+      "reported_rate": 87.5,
+      "added_mutants": {
+        "killed_by_simulation": 2
+      },
+      "rate_with_added_kills": 88.4615
+    },
+    "right_shifter": {
+      "reported": {
+        "killed": 3,
+        "observable_survivors": 1
+      },
+      "reported_rate": 75.0,
+      "added_mutants": {},
+      "rate_with_added_kills": 75.0
+    },
+    "sequence_detector": {
+      "reported": {
+        "killed": 7,
+        "observable_survivors": 1
+      },
+      "reported_rate": 87.5,
+      "added_mutants": {
+        "killed_by_simulation": 3
+      },
+      "rate_with_added_kills": 90.9091
+    },
+    "serial2parallel": {
+      "reported": {
+        "killed": 3,
+        "observable_survivors": 1
+      },
+      "reported_rate": 75.0,
+      "added_mutants": {
+        "indeterminate": 2,
+        "killed_by_simulation": 5,
+        "survived": 3
+      },
+      "rate_with_added_kills": 88.8889
+    },
+    "signal_generator": {
+      "reported": {
+        "killed": 8,
+        "observable_survivors": 0
+      },
+      "reported_rate": 100.0,
+      "added_mutants": {
+        "killed_by_simulation": 6
+      },
+      "rate_with_added_kills": 100.0
+    },
+    "square_wave": {
+      "reported": {
+        "killed": 0,
+        "observable_survivors": 6
+      },
+      "reported_rate": 0.0,
+      "added_mutants": {
+        "killed_by_simulation": 2,
+        "survived": 1
+      },
+      "rate_with_added_kills": 25.0
+    },
+    "sub_64bit": {
+      "reported": {
+        "killed": 1,
+        "observable_survivors": 5
+      },
+      "reported_rate": 16.6667,
+      "added_mutants": {},
+      "rate_with_added_kills": 16.6667
+    },
+    "synchronizer": {
+      "reported": {
+        "killed": 5,
+        "observable_survivors": 5
+      },
+      "reported_rate": 50.0,
+      "added_mutants": {
+        "killed_by_simulation": 5,
+        "survived": 5
+      },
+      "rate_with_added_kills": 66.6667
+    },
+    "traffic_light": {
+      "reported": {
+        "killed": 22,
+        "observable_survivors": 9
+      },
+      "reported_rate": 70.9677,
+      "added_mutants": {
+        "killed_by_simulation": 15,
+        "survived": 9
+      },
+      "rate_with_added_kills": 80.4348
+    },
+    "up_down_counter": {
+      "reported": {
+        "killed": 7,
+        "observable_survivors": 0
+      },
+      "reported_rate": 100.0,
+      "added_mutants": {
+        "killed_by_simulation": 5
+      },
+      "rate_with_added_kills": 100.0
+    },
+    "width_8to16": {
+      "reported": {
+        "killed": 6,
+        "observable_survivors": 4
+      },
+      "reported_rate": 60.0,
+      "added_mutants": {
+        "killed_by_simulation": 4
+      },
+      "rate_with_added_kills": 71.4286
+    }
+  }
+}
