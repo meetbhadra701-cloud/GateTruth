@@ -83,8 +83,8 @@ agentic optimization. Cost does not track quality. See the
 analysis, and the reasoning behind reporting one condition over the other.
 
 **Want your model on the board?** Open a [model request](.github/ISSUE_TEMPLATE/model_request.md) —
-the maintainer runs it through the official pinned flow and adds the result. Once public,
-the live leaderboard is published at `https://meetbhadra701-cloud.github.io/GateTruth/`.
+the maintainer runs it through the official pinned flow and adds the result.
+The live leaderboard is published at `https://meetbhadra701-cloud.github.io/GateTruth/`.
 
 ## Two tracks
 

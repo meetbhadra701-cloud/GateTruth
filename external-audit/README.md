@@ -1,7 +1,8 @@
 # External Mutation Audit Reproduction
 
-This directory contains a private, pre-publication GateTruth audit artifact.
-Do not cite it publicly or use it in outreach without Architect approval.
+This directory contains the public GateTruth audit artifact behind the paper
+([arXiv:2608.12635](https://arxiv.org/abs/2608.12635)). Findings that are not yet in the
+paper still need maintainer sign-off before they are cited (see [AGENTS.md](../AGENTS.md)).
 
 ## Frozen Inputs
 
@@ -257,6 +258,82 @@ All five comparison/status commands must produce no output. Note the different
 `GATETRUTH_GIT_COMMIT` above (`564ac46d...`, not `5ea85d0`): every g2012-condition result records
 that longer commit as the implementation that produced it (see "Frozen Inputs"), and reproducing
 against a different harness commit is a different experiment, not a verification of this one.
+
+## Optional: Excluding Proven-Equivalent Mutants
+
+Some surviving mutants behave exactly like the golden design (for example `|` changed to `^` in
+a full-adder carry), so no testbench can kill them. `--check-equivalence` on `run_audit.py` tries
+to prove this for every survivor with Yosys and ABC and adds an `equivalence` section to each
+report. It is off by default, and it never changes `kill_rate` or any other existing field. Write
+its output to a new directory: the reports have extra fields, so they will not `diff` clean
+against the committed ones.
+
+- `equivalent`: proved for all input sequences, from two power-up states (every uninitialized
+  register 0, then every one 1). Only these leave the denominator.
+- `counterexample`: the solver found inputs that separate the two designs from one of those
+  states, with inputs, clock and reset completely free. The specification may rule that sequence
+  out, so this is not by itself proof of a testbench gap.
+- `unresolved`: no answer (timeout, or Yosys cannot elaborate the source). It stays in the
+  denominator.
+
+`equivalence.kill_rate` is simulation kills / (simulation kills + survivors not proven
+equivalent). Mutants that fail to compile are in neither count. If the golden design cannot be
+proved equivalent to itself, or up to three simulation-killed mutants used as a control are
+"proved" equivalent, nothing is excluded for that design (`status` is not `ok`). Mixed power-up
+states and X-only differences are not covered; see `auditor/equivalence.py`.
+
+## Optional: Scoring Under the Frozen Reset Rule
+
+A register that loses its reset assignment often looks correct until reset is asserted in the
+middle of a run. Whether that counts against a testbench depends on whether the design's own
+description allows such a reset. `preregistration/RESET_RULE.md` fixes how that is decided, and
+`policies/rtllm-reset.json` records the class and the deciding text for each of the 46 designs.
+`--reset-policy` applies it:
+
+```bash
+docker run --rm \
+  --network none \
+  --mount "type=bind,src=$PWD,dst=/work,readonly" \
+  --mount "type=bind,src=$PWD/external-audit/vendor/RTLLM,dst=/vendor,readonly" \
+  --mount "type=bind,src=$OUT,dst=/output" \
+  --workdir /work \
+  gatetruth:v1 \
+  python external-audit/run_audit.py \
+    --suite rtllm \
+    --designs all \
+    --seed 20260729 \
+    --generation-flag=-g2012 \
+    --catalog external-audit/results/rtllm/sweep-g2012.json \
+    --vendor /vendor \
+    --reset-policy external-audit/policies/rtllm-reset.json \
+    --out /output/reset-rule
+```
+
+Each survivor is simulated next to the golden design on the same random stimulus
+(`auditor/observability.py`). It counts against the testbench only if an output bit is a definite
+0 in one and 1 in the other. The strict kill rate is simulation kills / (simulation kills +
+observable survivors under allowed stimulus). `summary.json` reports, under `reset_rule`:
+
+| Key | Mid-run reset counted for |
+|---|---|
+| `headline` | designs whose description states what reset does (`ALLOWED`) |
+| `headline_without_after_headline_fix` | same, ignoring survivors of `synchronizer` |
+| `headline_without_hand_given_interfaces` | same, ignoring survivors of `synchronizer` and `float_multi` |
+| `silent_also_allowed` | also designs that only name the reset port (`SILENT`) |
+| `no_midrun_reset` | no design |
+
+Yosys cannot elaborate those two references, so their ports are written by hand in the policy
+file. The `synchronizer` entry was added after the headline had been seen; the `float_multi` entry
+was added after partial counts for 18 designs, before the headline. The rule was frozen when it was
+already known which seven designs depend on it. `PREREGISTRATION_GATETRUTH.md` and `RESET_RULE.md` in
+`preregistration/` are verbatim copies of files fixed locally; they were not lodged with an outside
+registry. The `out/gt/norst*.jsonl` files that `RESET_RULE.md` names are pilot working files and are
+not in this repository. `AUTHOR_CHECK_2026-12-26.md`, in the same folder, records the author's
+later check of eight classes, which moved `freq_divbyodd` from `ALLOWED` to `SILENT`.
+
+The reports in `results/rtllm/reset-rule-g2012/` and `results/rtllm/equivalence-g2012/` record
+`f327624` as `harness_git`. That is the commit they were built on: the reset-rule and equivalence
+code was not yet committed when they were made, and was added together with the reports.
 
 ## Measured Run (g2012, reported condition)
 

@@ -36,8 +36,8 @@
 \makeatother
 
 \title{GateTruth: Auditing the Rigor of RTL Design Benchmarks via Mutation Testing}
-\author{Meet Bhadra \\ Independent Researcher}
-\date{August 5, 2026}
+\author{Meet Bhadra\thanks{This work was done independently.} \\ University of California, Santa Cruz}
+\date{December 26, 2026}
 
 \hypersetup{
   pdftitle={GateTruth: Auditing the Rigor of RTL Design Benchmarks via Mutation Testing},
@@ -49,70 +49,43 @@
 
 \input{data/build/paper_facts.tex}
 
+% Every strict-rate number is a \Strict* macro from data/generate_paper_facts.py.
+% A count macro spelled out, for sentences that write the number as a word.
+\newcommand{\numword}[1]{\ifcase#1\relax zero\or one\or two\or three\or four\or five\or six\or seven\or eight\or nine\else#1\fi}
+\newcommand{\Numword}[1]{\ifcase#1\relax Zero\or One\or Two\or Three\or Four\or Five\or Six\or Seven\or Eight\or Nine\else#1\fi}
+
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Benchmarks for evaluating large language models on register-transfer-level (RTL) hardware design
-have proliferated rapidly, yet --- across every paper, repository, and documentation set we were
-able to access --- none reports having applied mutation testing, an established
-hardware-verification technique for quantifying testbench quality, to ask whether its own
-testbenches are trustworthy. A testbench that never fails is not evidence of a correct design; it
-may simply never stimulate the logic that is actually broken. We introduce GateTruth, a
-mutation-testing engine and methodology for auditing the rigor of RTL benchmark testbenches: we
-inject a deterministic, seeded set of semantic mutants into a reference design and measure what
-fraction the testbench catches (the mutation score, or kill rate). A benchmark whose testbenches
-pass a deliberately broken design is not measuring what it claims to measure.
+% "45 of the 46 designs": PREREGISTRATION_GATETRUTH.md, Amendment 3.
+Of the \StrictDesigns{} RTLLM v2.0 designs we could audit, \StrictWeak{} (\StrictWeakPct\%) ship
+testbenches that catch fewer than \StrictFloorPct\% of the faults we inject. A fault counts as
+missed only when simulation shows it changes an output under random stimulus, with reset asserted
+mid-run strictly where the design's own description states what reset does. That count depends on
+whether a testbench is expected to assert reset mid-run: it drops to \StrictNoMidrun{} of
+\StrictDesigns{} (\StrictNoMidrunPct\%) if mid-run resets never count, and rises to \StrictSilent{}
+of \StrictDesigns{} (\StrictSilentPct\%) if they also count for the \StrictClassSilent{} designs
+whose descriptions name a reset port without specifying its behavior.
 
-We validate the methodology first against our own
-68-task, dual-track reference suite --- 60 specification-to-RTL generation tasks and 8
-agentic-repair tasks, each scored through a pinned, deterministic synthesis-to-timing flow with
-correctness enforced as a strict gate rather than a weighted term --- certifying that \textbf{46 of
-the 60} Track A testbenches kill at least 95\% of injected mutants under sequential, reproducible
-execution, counting only behavioral simulation failures as kills (Section~\ref{sec:rigor} defines
-this precisely and discloses two successive corrections that moved this figure, first from a false
-60/60 to 49/60 and then, on tightening the metric itself, from 49/60 to the 46/60 reported here).
-The 14 that do not clear the floor split across three distinct, disclosed causes: a Goodhart effect
-on testbenches revised specifically to pass this gate, an unsound equivalent-mutant exclusion
-mechanism, and three tasks whose passing status depended on formal-verification kills being
-silently blended into a metric this paper labels simulation-only. Of a separate, earlier-identified
-set of ten testbenches that were revised specifically to clear this floor, seven are among the 14
-that still fail it today, meaning the revision that was supposed to fix them partly consisted of
-exactly the exclusion mechanism just described rather than a genuine testbench improvement. We
-measure what those ten scored before that revision (median 77.5\%) rather than let the certified
-figure stand unqualified. We then point the same engine, unmodified, at RTLLM v2.0, a widely adopted external
-RTL-generation benchmark, and report the measured mutation-kill rates of its public testbenches
-against its own reference implementations: of the 46 designs whose reference (as shipped, or after
-a documented compile-time build-convention alias) passes baseline validation, 72\% fall below the
-95\% floor our own suite is held to, and three score a 0\% kill rate outright --- in two of those
-three, the undetected faults include an inverted primary output, which we confirmed by inspecting
-the individual surviving mutants rather than inferring it from the percentage. One of the four designs excluded from this count is excluded for a different
-reason entirely: its own shipped golden reference fails its own shipped testbench outright,
-independent of mutation.
+This revises our earlier \FactsBelowNinetyFivePct\% figure, which also penalized testbenches for
+hung simulations and faults never shown to affect an output. Before re-scoring, we fixed two
+thresholds: at least \StrictPassPct\% to confirm the finding, and less than \StrictFailPct\% to
+reject it. Under the reset rule, the verdict is \StrictWeakVerdict{} (neither confirmed nor
+rejected). Three choices that affect this count came after we saw results. First, we froze the reset rule when we
+already knew which designs it would decide; the original scoring, without it, gives the upper
+figure. Second, we wrote the port list for \texttt{float\_multi} by hand after seeing partial counts
+for 18 designs. Third, we did the same for \texttt{synchronizer} after seeing a count for 45 of the
+\StrictDesigns{} designs. Without the third choice, the count drops to \StrictWeakNoLateFix{} of
+\StrictDesigns{} (\StrictWeakNoLateFixPct\%), and without the second and third, to
+\StrictWeakNoHandPorts{} of \StrictDesigns{} (\StrictWeakNoHandPortsPct\%). The verdict stays
+\StrictWeakNoHandPortsVerdict{} in both cases.
 
-Where a comparable audit of NVIDIA's CVDP benchmark is
-not possible --- its public release deliberately withholds reference solutions to prevent
-contamination, which also removes the golden RTL that mutation testing requires --- we report that
-gap as a structural finding in its own right rather than silently omitting the benchmark.
-
-Auditing our own instrument produced a second, unanticipated result about benchmark methodology
-generally. Our reference suite's leaderboard was initially produced under a 4096-token output cap
-applied uniformly to all seven evaluated models. Uniform is not fair: three models exhausted that
-cap and returned no parseable code on up to 22 of 60 tasks. Re-running all seven at 16{,}384 tokens
-eight days later moved one model from fifth place to first (pass@1 28 to 43) while leaving models
-that never hit the cap largely unchanged, within or near the measured run-to-run noise for the three
-of those four models we have a variance estimate for (the fourth, Llama 4 Maverick, was not part of
-that repeated-run study). We report this as a temporal sensitivity rerun, not
-a controlled single-variable experiment: the two runs address models by hosted aliases that are not
-pinned to an immutable snapshot, ran against different scoring-image build markers, and used a
-response parser hardened in between (Section~\ref{sec:limitations} discloses all three confounds and
-what we can and cannot conclude from them). An output-token budget is nonetheless a plausible
-experimental variable capable of reordering a leaderboard on this evidence, and a benchmark that does
-not report its cap --- and confirm every other condition was actually held fixed, not merely intended
-to be --- has not reported a comparable condition. We detail
-the audit methodology, the reference-suite design used to validate it, and the resulting kill-rate
-measurements, and argue that mutation-kill certification should become a standard reporting
-requirement for RTL-generation benchmarks generally.
+These measurements come from GateTruth, a deterministic mutation-testing engine for auditing
+register-transfer-level (RTL) benchmark testbenches. Our own suite is not exempt: under our original
+scoring, 14 of its 60 generation tasks miss the 95\% floor. NVIDIA's CVDP benchmark cannot be
+audited this way because its public release withholds the reference designs. We argue that RTL
+benchmarks should report mutation-kill rates alongside the stimulus assumptions behind them.
 \end{abstract}
 
 \section{Introduction}
@@ -157,17 +130,21 @@ benchmarks --- a deterministic, seeded, sequential-execution protocol for measur
 kill rates against external reference implementations, together with an explicit policy for
 designs whose testbenches cannot be run at all (reported, never silently dropped or scored as a
 misleading zero). Second, a permissively-licensed (Apache 2.0), dual-track reference implementation of that
-methodology, intended for open publication alongside this paper (Section~\ref{sec:limitations} states
-the repository's visibility as of this writing): 60 specification-to-RTL tasks and 8 agentic-repair tasks, each scored through a
+methodology, published in the public GateTruth repository (Section~\ref{sec:limitations}
+states what is held back): 60 specification-to-RTL tasks and 8 agentic-repair tasks, each scored through a
 pinned, deterministic synthesis-to-timing flow, with 46 of the suite's 60 Track A
 testbenches certified above a 95\% mutation-kill floor under the audit protocol --- because a tool
 that audits other benchmarks' rigor must first demonstrate its own, we report the 14 that are not
 certified as a genuine finding rather than omit them (Track B's 8 testbenches are not yet certified
 under this protocol either; see Section~\ref{sec:limitations}).
-Third, the audit results
-themselves (Section~\ref{sec:audit-results}): of RTLLM v2.0's 50 public designs, 46 pass baseline
-validation and are audited under the reported \texttt{-g2012} condition, and 72\% of those fall below the 95\% mutation-kill floor our own
-suite is certified against, with three of the audited designs at a 0\% kill rate. Among the four
+Third, the audit results themselves (Section~\ref{sec:audit-results}): of RTLLM v2.0's 50 public
+designs, \StrictDesigns{} pass baseline validation and are audited under the reported
+\texttt{-g2012} condition. Of those \StrictDesigns{}, \StrictWeak{} (\StrictWeakPct\%) have a
+testbench whose strict mutation-kill rate falls below the \StrictFloorPct\% floor, with mid-run
+reset counted only where the design's description states what reset does (verdict against our fixed
+thresholds: \StrictWeakVerdict{}). In \StrictZeroKill{} designs, the testbench kills no mutants even
+though observable ones exist.
+Among the four
 designs that do not pass baseline validation and are therefore excluded from the 46, one is
 excluded for a notable reason distinct from the rest: its own shipped golden reference fails its
 own shipped testbench outright --- plus a documented structural finding,
@@ -311,13 +288,58 @@ would not be a fair test of an external testbench's own rigor.
 \paragraph{Execution policy.} Identical to Section~\ref{sec:rigor}: a fixed seed determines mutant
 ordering; execution is strictly sequential (never parallel) for any measurement reported as final;
 a mutant that times out is retried once at an extended budget, and a mutant that still times out is
-recorded as indeterminate and counted against the kill rate, never simply dropped. The full sweep is
+recorded as indeterminate and counted against the raw kill rate; the strict rate below counts it in
+neither place.
+The full sweep is
 run once at a fixed seed; to certify that this is not a one-off artifact of that run, a
 deterministically selected sample of the eligible designs (Section~\ref{sec:audit-results} gives
 the exact sampling rule and the selected designs) is independently re-run at the same seed, and
 every sampled design's per-design result must be byte-identical across the two runs before the full
 sweep is treated as certified. This is a sampling-based determinism check, not a claim that every
 individual design was executed twice.
+
+\paragraph{Strict rate.}
+Alongside the raw kill rate (all kills divided by all generated mutants), the audit reports a strict
+rate of $K/(K+O)$ for each design. Here, $K$ is the number of mutants the testbench kills in
+simulation, and $O$ is the number of surviving mutants shown to be observable under the stimulus
+allowed by the design's reset class. Stillborn mutants (those that fail to compile), timeouts, and
+survivors never shown to be observable are excluded from both counts. By contrast, the raw rate
+counts stillborn mutants as kills and charges timeouts against the testbench. A design falls below
+the floor if its strict rate is under \StrictFloorPct\%.
+
+To test observability, each survivor is simulated alongside its reference on the same random
+stimulus for up to three seeds of 6{,}000 steps each, with every reset held active for the first six
+steps. A mutant counts as observable only if some output bit is a definite 0 in one design and a
+definite 1 in the other; differences involving X or Z do not count. Clocks and resets are recognized
+by port name. We read port lists with Yosys, except for \texttt{float\_multi} and
+\texttt{synchronizer}, which Yosys cannot elaborate and whose ports we wrote by hand. As a control,
+we compared each reference against itself, and none showed a difference.
+
+\paragraph{Reset rule.}
+Whether the stimulus may reassert reset after start-up is decided solely from each design's
+natural-language description. A design is \emph{allowed} if the description states what reset does
+as a condition on the signal or calls it asynchronous without limiting it to start-up; \emph{startup
+only} if it limits reset to initialization or forbids it during operation; \emph{silent} if it names
+the port or its polarity without giving behavior; and \emph{no reset} if it has no reset port. Only
+\emph{allowed} designs receive mid-run resets, on about 1 in 200 steps per reset input. Of the
+\StrictDesigns{} audited designs, \StrictClassAllowed{} are \emph{allowed}, \StrictClassSilent{} are
+\emph{silent}, \StrictClassNoReset{} have \emph{no reset}, and none are \emph{startup only}. We
+froze this rule before reading the descriptions for classification, but after knowing which designs'
+results depend on it (Section~\ref{sec:audit-results}). An AI coding assistant assigned the classes
+in a single pass. We then checked eight of them ourselves (Section~\ref{sec:limitations}). The rule,
+every decision, and the deciding sentence are recorded in
+\path{external-audit/preregistration/RESET_RULE.md} and
+\path{external-audit/policies/rtllm-reset.json}.
+
+\paragraph{Equivalence check.}
+A separate, optional step asks whether each survivor can be proven equivalent to its reference.
+Yosys builds a sequential miter, and ABC must prove that all outputs agree at every step for every
+input sequence, clock and reset activity included. That proof must hold from two start states: all
+uninitialized registers at 0, and all at 1. Anything short of a proof from both states (a
+counterexample, a tool error, or no result within the \StrictEquivalentTimeoutSeconds{}-second limit
+per proof) leaves the mutant unexcluded. As controls, the reference must be proven equivalent to
+itself, and up to three mutants killed by the testbench must not be. Mixed power-up states are not
+covered, and X values are read as 0. This check is excluded from the strict rate.
 
 \paragraph{The CVDP gap, reported rather than hidden.} NVIDIA's public CVDP release deliberately
 withholds reference solutions (the \texttt{output}/\texttt{patch} fields) specifically to mitigate
@@ -387,8 +409,9 @@ remains a single-simulator observation, and we scope it as such throughout
 \caption{The audit is not an artifact of the Icarus generation flag. Re-running the entire sweep
 under \texttt{-g2012} admits two designs that \texttt{-g2001} rejected as syntax errors
 (\texttt{multi\_8bit}, \texttt{freq\_divbyodd}), both of which score at or above the suite median, and
-still leaves the headline essentially unchanged. Same vendor commit, same seed, same engine,
-sequential execution throughout.}
+still leaves the raw figures essentially unchanged. Same vendor commit, same seed, same engine,
+sequential execution throughout. All rates here are raw rates: kills (including compile failures) divided by all generated mutants.
+Table~\ref{tab:reset-rule} reports the strict rate.}
 \label{tab:flags}
 \small
 \begin{tabular}{lrr}
@@ -399,15 +422,17 @@ Designs audited        & 44    & 46 \\
 Reported unsupported   & 6     & 4 \\
 Mutants generated      & 751   & 775 \\
 Killed / survived / indeterminate & 418 / 318 / 15 & 440 / 320 / 15 \\
-Pooled kill rate       & 55.7\% & 56.8\% \\
-Median kill rate       & 71.2\% & 74.0\% \\
-Designs below the 95\% floor & 32 of 44 (73\%) & 33 of 46 (72\%) \\
-Designs at 100\%       & 12    & 13 \\
+Pooled raw kill rate   & 55.7\% & 56.8\% \\
+Median raw kill rate   & 71.2\% & 74.0\% \\
+Raw rate below the 95\% floor & 32 of 44 (73\%) & \FactsBelowNinetyFive{} of \FactsAudited{} (\FactsBelowNinetyFivePct\%) \\
+Raw rate 100\%         & 12    & 13 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-A natural objection to the headline figure is that it is denominator-driven: with a median of only
+This paragraph uses the raw kill rate throughout; we did not recompute the correlation, terciles, or
+medians under the strict rate.
+A natural objection to the raw below-floor count is that it is denominator-driven: with a median of only
 10.5 mutants per design, designs with few mutants can reach extreme kill rates easily, so perhaps
 the below-floor count is an artifact of small samples. The data contradicts this, and in the
 direction that strengthens the finding. Kill rate is \emph{negatively} correlated with mutant count
@@ -421,63 +446,120 @@ whose testbenches matter most, and where a small denominator cannot explain the 
 \emph{weakest} fault detection. The below-floor finding is therefore not an artifact of thin
 denominators; the thin-denominator designs are the ones performing best.
 
-Across the \FactsAudited{} audited designs, the median mutation-kill rate was 74.0\%, and \FactsBelowNinetyFive{} of the \FactsAudited{}---\FactsBelowNinetyFivePct\%---
-fall below the 95\% floor 46 of GateTruth's own 60 Track A tasks currently clear (Section~\ref{sec:rigor}; the other 14 do not, a finding in its own right rather than a caveat we omit here). This comparison carries an important asymmetry --- our testbenches were authored under that gate and ten of them were revised in an attempt to pass it, though only three of those ten currently do --- which we quantify directly in Section~\ref{sec:limitations} rather than leave implicit here.
-The remaining \FactsAtHundred{} designs all reach exactly 100\%; no audited design falls in the $[95\%, 100\%)$
-band our own suite's near-floor survivors occupy, a byproduct of small per-design mutant counts that
-we report explicitly rather than leave as an unremarked coincidence. Because per-design mutant counts
-range so widely (1 to 115), the median can diverge from a pooled, mutant-weighted figure: pooled
-across all 775 mutants generated for the 46 designs, 440 were killed, 320 survived, and 15 were
-indeterminate, giving a pooled kill rate of 56.8\%, quite different from the 74.0\% per-design median
---- we report both rather than only the more favorable-looking one. The 15 indeterminate (timeout, after one
-extended-budget retry) mutants are 1.9\% of the total and fall in only 5 designs. Our convention
-charges them against the kill rate rather than dropping them, which is stricter than the common
-practice of treating a hanging mutant as killed, so we quantify exactly what it costs RTLLM rather
-than assert it is negligible. Recomputing each affected design with indeterminates excluded from the
-denominator gives \texttt{adder\_pipe\_64bit} 51.6\%~$\rightarrow$~55.2\%,
-\texttt{multi\_pipe\_8bit} 56.7\%~$\rightarrow$~60.7\%, \texttt{parallel2serial}
-53.8\%~$\rightarrow$~70.0\%, \texttt{serial2parallel} 30.8\%~$\rightarrow$~44.4\%, and
-\texttt{multi\_booth\_8bit} 81.8\%~$\rightarrow$~100\%. Four of the five remain far below the floor
-either way, but the fifth does not: \texttt{multi\_booth\_8bit} has zero surviving mutants and two
-indeterminate ones, so it is counted below the floor \emph{solely} because of our timeout
-convention and would clear it outright under the more common one. The below-floor count is therefore
-33 of 46 under our convention and 32 of 46 under the permissive one --- a one-design difference that
-does not change the finding, but which we state explicitly rather than leaving a reader to discover
-that one of our below-floor designs was never actually shown to miss a fault. Separately, of the 440 killed
-mutants, 13 (3.0\%) were attributed to a compile failure rather than a functional simulation
-mismatch (\texttt{killed\_by} recorded per mutant), and the remaining 427 (97.0\%) to an observed
-testbench failure during simulation. We flag an inconsistency with our own stated doctrine here
-rather than let it pass: Section~\ref{sec:rigor} argues that counting non-compiling mutants as
-killed provides no signal about testbench quality, yet those 13 are included in RTLLM's reported
-kill counts. The effect is small and runs \emph{in RTLLM's favor} --- excluding them from both numerator and denominator, as stillborn mutants, lowers the
-pooled kill rate from 56.8\% to 56.0\% and strengthens rather than weakens our finding --- so we
-report the measured numbers as produced and state the policy gap explicitly. The symmetric
-measurement for our own 60-task suite is reported in Section~\ref{sec:rigor}: pooled across all 60
-tasks, 96 of 1{,}245 generated mutants failed to compile and are excluded from the denominator
-entirely, leaving 1{,}149 as the simulation-testbench denominator --- so unlike RTLLM's 13
-non-compiling mutants counted toward its reported kill rate, our own non-compiling mutants are held
-to the same exclude-from-both-numerator-and-denominator policy we apply to RTLLM above.
-Three designs (\texttt{adder\_8bit}, \texttt{edge\_detect}, \texttt{square\_wave}) score a 0\%
-kill rate: none of the generic mutants injected into their reference implementations were caught
-by RTLLM's own shipped testbench. Their mutant counts are small (1, 10, and 6 respectively, versus a median of 10.5 mutants per
-design across all 46, ranging from 1 to 115), but a small denominator is not automatically a weak
-result and we resolved which is which by inspecting the individual survivors
-(Section~\ref{sec:limitations}). For \texttt{square\_wave} and \texttt{adder\_8bit} the surviving
-mutants include an inverted combinational output and an inverted sum output respectively --- faults
-so basic that a testbench missing even one of them is not measuring that output at all. For
-\texttt{edge\_detect} the reading is narrower: all ten of its mutants are the same operator
-(\texttt{assignment\_hold}), so its 0\% establishes only that register-hold faults go undetected,
-not that a broad class of faults does. Full per-design
+\paragraph{How many testbenches are weak.}
+Under the frozen reset rule, \StrictWeak{} of the \StrictDesigns{} audited designs
+(\StrictWeakPct\%) have a testbench whose strict mutation-kill rate falls below \StrictFloorPct\%.
+Section~\ref{sec:audit-method} defines the strict rate and the reset rule. Excluding every survivor
+not shown to be observable is the choice least favorable to our claim.
+
+The median strict rate is \StrictMedian\%, while the other \StrictAtHundred{} designs all reach
+100\%. Because many designs have few mutants, a single missed fault is enough to drop a design below
+the floor; that accounts for \StrictOneFaultShort{} of the \StrictWeak{}. The count also shifts with
+the threshold: \StrictBelowNinety{} designs (\StrictBelowNinetyPct\%) fall below 90\%, and
+\StrictBelowEighty{} (\StrictBelowEightyPct\%) fall below 80\%. Because we fixed our verdict
+thresholds for the \StrictFloorPct\% floor only, those two lower counts are descriptive.
+
+\paragraph{The count depends on mid-run reset.}
+A register that loses its reset assignment often behaves correctly until reset is asserted mid-run.
+We therefore classified each design's description and counted mid-run resets only where the
+description states what reset does (\StrictClassAllowed{} designs). We excluded mid-run resets for
+the \StrictClassSilent{} designs that name a reset port without specifying its behavior; the
+remaining \StrictClassNoReset{} have no reset input, and no description forbids a mid-run reset.
+Table~\ref{tab:reset-rule} reports the counts under each reading. Because the range
+(\StrictNoMidrun{} to \StrictSilent{} of \StrictDesigns{}) crosses both thresholds, the conclusion
+hinges on this rule. Reaching PASS requires \StrictPassNeeds{} designs, so at least two of
+\texttt{adder\_pipe\_64bit}, \texttt{freq\_divbyfrac}, and \texttt{parallel2serial} would have to be
+read as allowing mid-run reset, or all three without the \texttt{synchronizer} repair.
+
+\begin{table}[h]
+\centering
+\caption{Designs out of \StrictDesigns{} with a strict kill rate below \StrictFloorPct\%. Verdicts
+use thresholds fixed before re-scoring: PASS at \StrictPassPct\% or higher, FAIL below
+\StrictFailPct\%, and REVISE otherwise. ``Without repair'' ignores survivors from
+\texttt{synchronizer}, whose port list we wrote by hand after seeing a count for 45 designs.}
+\label{tab:reset-rule}
+\small
+\begin{tabular}{lrlrl}
+\toprule
+Mid-run reset counts for & \multicolumn{2}{c}{As reported} & \multicolumn{2}{c}{Without repair} \\
+\midrule
+\textbf{Descriptions that say what reset does} & \textbf{\StrictWeak{} (\StrictWeakPct\%)} & \textbf{\StrictWeakVerdict} & \StrictWeakNoLateFix{} (\StrictWeakNoLateFixPct\%) & \StrictWeakNoLateFixVerdict \\
+Those, and descriptions that only name the port & \StrictSilent{} (\StrictSilentPct\%) & \StrictSilentVerdict & \StrictSilentNoLateFix{} (\StrictSilentNoLateFixPct\%) & \StrictSilentNoLateFixVerdict \\
+No design & \StrictNoMidrun{} (\StrictNoMidrunPct\%) & \StrictNoMidrunVerdict & \StrictNoMidrun{} (\StrictNoMidrunPct\%) & \StrictNoMidrunVerdict \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What was fixed in advance, and what was not.}
+% "27 of 45": PREREGISTRATION_GATETRUTH.md, Amendment 3. The 46th design, adder_pipe_64bit,
+% was still being re-run when that count was made, so it was not yet a full count.
+We recorded the two thresholds and the strict rate in a dated file before re-running any mutants,
+though after our earlier \FactsBelowNinetyFivePct\% figure was already known. That file stayed local
+and was not filed with a registry. Because the original scoring placed no limit on reset, it
+corresponds to the second row of Table~\ref{tab:reset-rule} (PASS). We then froze the reset rule
+before reading the descriptions for classification, while already knowing which seven designs it
+would decide (four whose descriptions specify reset behavior, plus the three named above). We report
+the stricter reading as our headline result. For two references that Yosys cannot elaborate, we
+wrote the port lists by hand. We added the \texttt{synchronizer} port list after seeing a count
+covering 45 of the \StrictDesigns{} designs (27 of 45, right on the PASS threshold), and the
+\texttt{float\_multi} port list after seeing partial counts for 18 designs. Without the
+\texttt{synchronizer} port list, the count is \StrictWeakNoLateFix{} of \StrictDesigns{}
+(\StrictWeakNoLateFixPct\%); without either, it is \StrictWeakNoHandPorts{} of \StrictDesigns{}
+(\StrictWeakNoHandPortsPct\%). The verdict stays \StrictWeakNoHandPortsVerdict{} in both cases.
+
+\paragraph{Why this is lower than \FactsBelowNinetyFivePct\%.}
+Our earlier figure (\FactsBelowNinetyFive{} of \FactsAudited{}) divided kills by all mutants.
+\Numword{\StrictLeftNoSurvivor} of those designs drop out because no survivor was shown to be
+observable: in \texttt{adder\_16bit} and \texttt{freq\_divbyodd}, every survivor is provably
+equivalent to the reference; \texttt{multi\_booth\_8bit} has only timeouts; and \texttt{calendar}
+has a single survivor that we could neither distinguish from the reference nor prove equivalent. The
+other \numword{\StrictLeftResetRule} designs named above drop out because their only observable
+survivors require a mid-run reset their descriptions do not address. The first correction can shift
+a score sharply: \texttt{adder\_16bit} moves from a \StrictAdderSixteenRawPct\% kill rate to
+\StrictAdderSixteenPct\%. Across the audit, the equivalence check proves \StrictEquivalent{} of the
+\FactsTotalSurvived{} raw survivors equivalent to their references, produces a counterexample for
+\StrictEquivalentCounterexample{}, and leaves \StrictEquivalentUnresolved{} unresolved (mostly
+because Yosys cannot elaborate \texttt{float\_multi} or \texttt{synchronizer}). A counterexample
+uses unconstrained inputs, so it does not by itself establish a testbench gap.
+
+\paragraph{What the weak testbenches miss.}
+Testbenches for \StrictZeroKill{} designs kill no mutants in simulation even though observable ones
+exist: \texttt{adder\_8bit}, \texttt{edge\_detect}, \texttt{fixed\_point\_adder},
+\texttt{fixed\_point\_substractor}, and \texttt{square\_wave}. We previously reported three; the two
+fixed-point designs had each been credited with one kill for a mutant that failed to compile. A
+single fault shows what this means in practice: one \texttt{adder\_32bit} mutant computes
+\texttt{0000FFFF + 00000000 = 0001FFFF}, and the shipped testbench passes it.
+Section~\ref{sec:limitations} covers their mutant counts and individual survivors.
+
+\paragraph{The raw rate.}
+This paragraph keeps raw rates because they are what our earlier version and the outside
+reproduction below report. Across the \FactsAudited{} audited designs, the median raw mutation-kill
+rate is 74.0\%, and \FactsBelowNinetyFive{} (\FactsBelowNinetyFivePct\%) fall below the 95\% floor
+that 46 of GateTruth's own 60 Track A tasks currently clear (Section~\ref{sec:rigor}). The other 14
+do not---a finding in its own right rather than a caveat we omit. We did not re-score our own suite
+under the strict rate, so the two are not directly comparable. The comparison carries another
+asymmetry: our testbenches were written under that gate, and ten were revised to pass it, yet only
+three of those ten currently do, which Section~\ref{sec:limitations} quantifies directly rather than
+leaving implicit. The remaining \FactsAtHundred{} audited designs all reach exactly 100\% raw.
+Because per-design mutant counts vary widely (1 to 115), the median can diverge from a pooled,
+mutant-weighted figure: across all \FactsTotalMutants{} mutants generated for the \FactsAudited{}
+designs, \FactsTotalKilled{} were killed, \FactsTotalSurvived{} survived, and
+\FactsTotalIndeterminate{} were indeterminate, giving a pooled raw kill rate of 56.8\%. The raw rate
+charges timeouts against the testbench and counts \StrictStillborn{} compile failures as kills; the
+strict rate counts neither.
+
+Full per-design
 mutant counts, operator breakdowns, and pass/fail logs for all 46 audited and 4 unsupported designs
 are committed at \texttt{external-audit/results/rtllm/final-g2012/*.json} (the reported condition;
 the superseded \texttt{-g2001} run is retained alongside it at \texttt{.../final/*.json}) and summarized in
 \texttt{external-audit/results/summary-g2012.md} (the superseded g2001 condition is summarized separately at \texttt{.../summary.md}) in the GateTruth repository
-(\url{https://github.com/meetbhadra701-cloud/GateTruth}, currently private during review and made
-public upon submission), so every number in this section can be checked against the raw evidence.
-At the other extreme, 13 of the 46 designs do
-reach a 100\% kill rate, so the result is not that RTLLM's testbenches are uniformly weak, but that
-their rigor is highly uneven and, for a majority of designs, well short of what a mutation-kill
-floor would require. A deterministic re-run of a fixed sample of the eligible
+(\url{https://github.com/meetbhadra701-cloud/GateTruth}, publicly available),
+so every raw number in this section can be checked against the raw evidence.
+The reports behind the strict rate are in \path{external-audit/results/rtllm/reset-rule-g2012/}. The
+rule is in \path{external-audit/preregistration/}, the per-design classes are in
+\path{external-audit/policies/rtllm-reset.json}, and the equivalence reports are in
+\path{external-audit/results/rtllm/equivalence-g2012/}.
+A deterministic re-run of a fixed sample of the eligible
 designs (8 of the 44 eligible under \texttt{-g2001}, 18.2\%, selected via
 \texttt{random.Random(20260729).sample}) reproduced byte-identical per-design results across two
 independent runs, certifying the measurement. We repeated the check for the reported
@@ -497,6 +579,14 @@ guaranteed stable across arbitrary Python versions in general, so recording the 
 is what makes this claim checkable rather than assumed. The 8 g2001-sampled designs were
 \texttt{multi\_16bit}, \texttt{multi\_pipe\_8bit}, \texttt{freq\_divbyfrac}, \texttt{barrel\_shifter},
 \texttt{edge\_detect}, \texttt{comparator\_4bit}, \texttt{alu}, and \texttt{signal\_generator}.
+A second reset-rule scoring run, with one design per container, reproduced all 50 per-design reports
+byte for byte.
+
+\paragraph{Outside reproduction.}
+Huang~\cite{huang2026verdict} independently reproduced the raw measurement. That work regenerated
+our mutants with the released operators and reports that all \FactsTotalMutants{} match the public
+per-design records, along with the same \FactsTotalKilled{} kills (a 56.8\% pooled raw rate). It
+does not evaluate the strict rate or the reset rule.
 
 For CVDP, the Day-1 feasibility sweep (Section~\ref{sec:audit-method}) found 0 usable golden
 designs out of the 302 rows inspected in the public non-agentic, no-commercial-tooling subset:
@@ -605,12 +695,38 @@ Synthesizing the data across both tracks does not reveal a consistent ordinal ra
 \label{sec:limitations}
 
 \paragraph{Audit scope.} The external audit (Sections~\ref{sec:audit-method}--\ref{sec:audit-results}) covers all 50 public designs of RTLLM v2.0 (46 audited, 4 reported \texttt{unsupported} with a stated reason each) and reports a structural finding, rather than a measurement, for CVDP given its withheld reference solutions. It does not cover every RTL-generation benchmark in current use. In particular, VerilogEval~\cite{liu2023verilogeval,pinckney2024revisiting} --- arguably the field's most-cited benchmark --- is not audited here; this is a scope decision made to keep the first application of this methodology focused on one primary target (RTLLM v2.0) and one structural finding (CVDP) rather than a principled exclusion, and we name it explicitly rather than let the omission pass silently. ChipBench, ArchXBench, SLDB, ProtocolLLM, ChipVerilog, and RTL-BenchLS are likewise out of scope for this round. Coverage of the Si2 LLM Benchmarking Coalition's evolving CVDP-derived leaderboard is necessarily a snapshot rather than a standing measurement. The audit measures testbench sensitivity to a fixed, generic operator set; a testbench could in principle be robust to our specific operators while remaining weak against fault classes we do not inject. The methodology and tooling are open specifically so others can extend the operator set or apply it to additional benchmarks. The build-convention normalization described in Section~\ref{sec:audit-method} is bounded strictly to what a target's own documented build recipe already specifies (e.g., a per-design makefile's stated candidate-module contract); it is not a search over renamings intended to maximize the reported compatibility count, and every applied alias is recorded per design so a third party can audit the boundary between ``ran as vendor-intended'' and ``ran after our own compatibility work'' for themselves. More broadly, ``rigor'' as measured here is specifically testbench sensitivity to injected mutants; it is not a claim about a benchmark's specification correctness, golden-reference correctness, task representativeness, contamination resistance, or scoring methodology, none of which this audit examines.
+We audited RTLLM v2.0. Version 2.1 came out in August 2026, after our first version, and we have not
+fully audited it. In a small check of the six designs whose testbenches changed, four produced
+results, and two of those still fell below \StrictFloorPct\%: \texttt{sequence\_detector} and
+\texttt{serial2parallel}, both at a strict 87.5\%. Version 2.1 also corrects the
+\texttt{sequence\_detector} description and states that reset is asynchronous in
+\texttt{freq\_divbyfrac} and \texttt{freq\_divbyodd}, both classed silent here.
 
-\paragraph{Repository visibility.} As of this writing, the GitHub repository is private. It is Apache-2.0 licensed and structured for public release, gated on a maintainer-run pre-publication checklist (history scrub, image publication by digest, this paper's submission) rather than on any remaining technical work; every claim in this paper of the form ``published,'' ``open,'' or ``publicly available'' describes that intended end state, not current public accessibility. We call this out explicitly rather than let a reader assume public availability at submission time.
+\paragraph{Repository visibility.} The GitHub repository is public and Apache-2.0 licensed. The hidden scoring vectors of our own suite are not part of it: they remain privately held for the contamination-resistance reasons given in Section~\ref{sec:rigor}, so a third party can reproduce the external audit and the non-scoring pipeline stages from the public repository, but not the private correctness-gate verdicts.
 
 \paragraph{Sensitivity is not the same as correctness.} A high kill rate establishes that a testbench is sensitive to the specific faults injected; it does not establish that the testbench's own oracle (the golden reference and the pass/fail check itself) is correct, nor that a testbench with a high kill rate would correctly accept every valid alternative implementation (specificity, or false-rejection rate, in the terminology of software mutation testing). RTLLM's \texttt{radix2\_div} illustrates the first point directly, and does so before mutation even begins: its unmodified golden reference already fails its own testbench, so the design never clears baseline validation and no mutant is ever injected into it (it is reported \texttt{unsupported}, with zero mutants generated). A testbench whose own reference fails it cannot be assigned a meaningful kill rate at all, which is a sharper version of the same point --- sensitivity is undefined when the oracle is already wrong. We do not attempt to measure false-rejection rate in this work, since it would require independently correct alternative implementations or a formal specification per design, neither of which is available for RTLLM's designs; this is future work, not a property this audit currently reports.
 
-\paragraph{Mutant generation, equivalence, and the role of the seed.} GateTruth's generator deterministically enumerates every syntactically viable mutation site for its fixed generic operator set; no sampling of mutants occurs, so the fixed seed governs only execution order (relevant to how simulation timeouts interact with per-run budgets under sequential execution, Section~\ref{sec:rigor}), not which or how many mutants are generated. We do not detect or exclude equivalent mutants (mutants that are syntactically distinct but behaviorally identical to the original under the design's reachable state space); any equivalent mutants present would depress the reported kill rate relative to a hypothetical equivalent-mutant-free count, so our reported rates are, if anything, a conservative (lower) estimate of true fault-detection sensitivity. Mutant counts per RTLLM design range from 1 to 115 (median 10.5); we report every design's raw count rather than filtering by a minimum, but results built on very small counts (as low as 1) carry correspondingly less statistical weight, and we flag this explicitly rather than let a headline percentage stand without its denominator (Section~\ref{sec:audit-results}). We also do not perform a manual audit distinguishing genuine functional-mismatch kills from incidental simulator artifacts (e.g., uninitialized-signal propagation), nor a manual audit reclassifying survivors; verdicts throughout are produced by the automated compile/simulate/pass-string pipeline described in Section~\ref{sec:audit-method}. Finally, RTLLM's 46 audited designs share common benchmark authorship, testbench-writing conventions, and a single vendor's coding style; they should not be treated as fully independent samples when interpreting the aggregate 74.0\% median or the 72\% below-floor rate.
+\paragraph{Mutant generation, equivalence, and the role of the seed.} GateTruth's generator deterministically enumerates every syntactically viable mutation site for its fixed generic operator set; no sampling of mutants occurs, so the fixed seed governs only execution order (relevant to how simulation timeouts interact with per-run budgets under sequential execution, Section~\ref{sec:rigor}), not which or how many mutants are generated. 
+We separate survivors using random simulation, which can show that a mutant is observable but cannot
+prove equivalence. Any testbench gap our stimulus misses therefore goes uncounted. Because the
+stimulus is otherwise unconstrained, a counted gap may still require an input sequence ruled out by
+the description for reasons unrelated to reset. An AI coding assistant assigned each description's
+reset class in a single pass.
+We checked the reset wording in eight descriptions: the seven that could change the count, plus
+\texttt{freq\_divbyodd} for consistency. We already knew how some would affect the count. Seven
+stood; \texttt{freq\_divbyodd} moved from allowed to silent without changing any count. We did not
+re-check the remaining 22 designs with a reset input. We also found that
+\texttt{sequence\_detector}'s description says it resets when reset is high, even though it names the
+port \texttt{reset\_n} and the reference design resets when it is low.
+ Mutant counts per RTLLM design range from 1 to 115 (median 10.5); we report every design's raw count rather than filtering by a minimum, but results built on very small counts (as low as 1) carry correspondingly less statistical weight, and we flag this explicitly rather than let a headline percentage stand without its denominator (Section~\ref{sec:audit-results}). 
+We also do not manually audit kills to separate genuine functional mismatches from incidental
+simulator artifacts (such as uninitialized-signal propagation), nor do we manually audit survivors.
+Instead, the side-by-side simulation in Section~\ref{sec:audit-results} classifies survivors, and
+the automated compile/simulate/pass-string pipeline in Section~\ref{sec:audit-method} produces kill
+verdicts. Finally, RTLLM's \StrictDesigns{} audited designs share common benchmark authorship,
+testbench-writing conventions, and a single vendor's coding style, so they should not be treated as
+fully independent samples when interpreting the raw 74.0\% median or the strict \StrictWeakPct\%
+below-floor rate.
 
 \paragraph{Pre-layout physical estimates, not signoff values.} The physical metrics reported by GateTruth's own reference suite represent synthesis and static-timing estimates rather than post-place-and-route signoff values. The evaluation flow synthesizes designs utilizing the sky130hd standard-cell library and performs timing analysis via OpenSTA at a single typical-typical process corner. Because the pipeline does not execute placement, routing, or parasitic extraction, the reported area corresponds strictly to pre-layout cell area, and the reported timing reflects pre-layout slack. While a complete place-and-route trajectory was scoped and evaluated during development, it was deferred for the v1.0 release; an open-source routed-flow feasibility assessment failed to meet the requisite reliability thresholds necessary to enforce routed metrics as a scored gate (as documented in the project's decision log). Consequently, the manuscript reports pre-route estimates --- explicitly labeled as such --- and designates a fully routed evaluation track as future work rather than presenting it as a silent approximation. Therefore, PPA comparisons within this paper are rigorously valid within the confines of the pinned evaluation flow, but they must not be extrapolated as predictive of taped-out physical silicon.
 
@@ -624,7 +740,10 @@ Synthesizing the data across both tracks does not reveal a consistent ordinal ra
 
 \paragraph{An extraction defect we found, fixed, and confirmed does \emph{not} explain the above.} While assembling the taxonomy we found a real bug in our own response parser (\texttt{extract\_module\_source}): it stripped a Markdown code fence only when both an opening and a closing marker were present, so a response truncated before its closing fence fell through to a fallback that accepted the raw text --- stray fence marker included --- whenever a \texttt{module} keyword appeared anywhere in it. Verilator then rejected the marker as an undefined preprocessor directive. We hardened the parser to reject an unterminated fence outright. We report the correction here with two honest qualifications. First, the defect is far smaller than we initially assessed: it affects 7 saved submissions campaign-wide (5 Gemini 2.5 Pro, 1 Sonnet, 1 Llama 4 Maverick), not the much larger figure an early count suggested, and only 9 submissions in the whole campaign are truncated at all. Second, and more importantly, the fix is score-neutral by construction: under the old parser a truncated response became an unlintable file scoring zero, and under the new parser it is rejected as unextractable, also scoring zero. Fixing the parser therefore changes no model's score, and none of the improvement in the sensitivity run above is attributable to it --- that improvement comes from the raised token budget alone. We state this explicitly because the opposite inference (that a harness bug was suppressing a model's score, and that repairing it raised the score) is the natural reading and is wrong.
 
-\paragraph{Triaging the 0\% designs, and what the operator mix does and does not license.} A
+\paragraph{Triaging the 0\% designs, and what the operator mix does and does not license.}
+Three designs have a 0\% raw rate. Under the strict rate, the two fixed-point designs join them,
+bringing the total to \StrictZeroKill{} (Section~\ref{sec:audit-results}).
+A
 kill-rate figure is only as meaningful as the faults behind it, so we inspected the individual
 surviving mutants of the three 0\% designs rather than resting on the percentage. The results
 qualify one of our claims and sharpen another.
@@ -660,16 +779,18 @@ Survival rates differ sharply by operator --- 80\% of
 figure is partly a function of which operators our generator happens to place most often on this
 corpus. This is a real limitation on the precision of cross-design comparison, and it means our
 kill rates should be read as sensitivity to \emph{this} operator distribution rather than as a
-benchmark-independent quality score. Beyond the specific designs named above, we did not manually
-triage the remaining survivors, and we do not claim all 320 aggregate survivors have been
-individually confirmed as genuine misses.
+benchmark-independent quality score. 
+Beyond the designs named above, we did not inspect the remaining survivors by hand. They are now
+classified by simulation: of the \FactsTotalSurvived{} raw survivors, \StrictObservableSurvivors{}
+are shown to be observable under the stimulus allowed by the reset rule and count as misses. We do
+not claim the rest as misses.
 
 \paragraph{Our own suite was gated on the metric it is measured by; RTLLM's was not.} The most
 serious objection to this paper's central comparison is that it is not like-for-like. Our 60
 testbenches were authored in a project that applies a $\ge$95\% mutation-kill gate, and some were
 revised until they cleared it; RTLLM's authors never saw this metric. Comparing our certified rates
 against their measured ones therefore risks comparing a tuned quantity to a held-out one --- a
-Goodhart problem --- and reporting ``100\% versus 73\% below floor'' without that context would
+Goodhart problem --- and reporting ``14 of 60 versus \FactsBelowNinetyFive{} of \FactsAudited{} below the floor'' without that context would
 overstate the result. We quantify the exposure rather than argue about it.
 
 Auditing the full commit history of all 60 testbenches, exactly ten were ever modified in response
@@ -712,10 +833,13 @@ were never revised for kill-rate reasons, 43 clear the floor as originally autho
 any of the three mechanisms above; that 43-task subset is the cleanest within-suite comparison
 available. Second, the direction of the original Goodhart correction is still informative on the
 subset it actually describes: the ten revised testbenches' pre-revision median (77.5\%) sits close
-to RTLLM's measured median (74.0\% across all 46 of its audited designs), consistent with revision
+to RTLLM's measured raw median (74.0\% across all 46 of its audited designs), consistent with revision
 being what separates an ungated median from a gated one, on the tasks that were genuinely gated
 rather than merely exempted from testing. We report this as a compound finding rather than force it
 into the cleaner story we set out to measure.
+Every comparison in this paragraph is between raw RTLLM rates and our own simulation-only rates.
+Because we did not re-score our suite under the strict rate, neither set is comparable to the strict
+RTLLM figures in Section~\ref{sec:audit-results}.
 
 We flag one residual asymmetry we cannot remove. The 46 genuinely-unaffected testbenches were not
 iterated against their kill rates, but most were authored in a project that already had a
@@ -745,7 +869,26 @@ Fourth, and most seriously, none of the 56 official Track B manifests underlying
 \section{Related Work}
 \label{sec:related}
 
-The prevailing paradigm for evaluating large language models on register-transfer-level (RTL) design predominantly assesses the functional correctness of generated code. VerilogEval~\cite{liu2023verilogeval} established this framework utilizing a suite of tasks derived from the HDLBits teaching platform, evaluated via simulation testbenches under a pass@k protocol; its subsequent iteration~\cite{pinckney2024revisiting} expanded to specification-to-RTL generation, introduced in-context prompting, and implemented granular failure classification. RTLLM~\cite{lu2024rtllm} adopted a complementary approach, originally curating thirty designs encompassing arithmetic and logic circuits, each formalized as a triplet comprising a natural-language specification, a testbench, and a human-authored reference; the project's public repository has since expanded to fifty designs under the same MIT license, released by the authors as RTLLM v2.0~\cite{liu2025openllmrtl}, and is the primary target of the external audit reported in Section~\ref{sec:audit-results}. RTLLM's own evaluation flow synthesizes generated RTL and reports post-synthesis PPA (worst-negative-slack, area, and power) against its reference designs, so it is not a correctness-only benchmark; what it does not report is a mutation-kill or equivalent systematic fault-coverage measurement of its own testbenches' rigor, which is exactly the property Table~\ref{tab:related} and Section~\ref{sec:audit-results} address. Notably, RTLLM's own authors have separately identified benchmark-quality erosion as a problem worth solving: RTL-BenchMT~\cite{wang2026rtlbenchmt}, from the same group, proposes an agentic framework that dynamically detects flawed benchmark cases and revises them to guard against overfitting. This is a genuinely different mechanism from ours --- ongoing, first-party revision of a benchmark's own cases, rather than a one-shot, third-party mutation audit of testbench sensitivity on a fixed snapshot --- but it is independent evidence, from inside the benchmark's own maintaining lab, that the concern this paper raises about testbench and task quality is one the field is starting to treat as a first-class problem rather than something we are alone in flagging. These foundational benchmarks codified a critical distinction: syntactic validity diverges significantly from functional correctness. Our own campaign illustrates the same gap concretely: even our highest-scoring model, GPT-5, passes only 43 of 60 (72\%) Track A tasks (Section~\ref{sec:results}), and Section~\ref{sec:limitations} reports that 78.6\% of failing submissions that produced any code at all fail before ever reaching simulation, at Stage~0 lint. Neither VerilogEval nor RTLLM reports a mutation-kill floor for its own testbenches --- the gap this paper's audit methodology is designed to measure. Mutation testing itself predates this literature by decades, originating in software engineering with DeMillo, Lipton, and Sayward's foundational proposal to inject faults into a program and measure what fraction a test suite detects~\cite{demillo1978hints}. Prior work has already carried that idea into hardware verification, outside the LLM-benchmark literature: Huang~et~al.~\cite{huang2015mutation} apply mutation analysis to qualify hardware testbench quality, Mantra~\cite{wu2023mantra} derives RTL mutation operators from real reported bugs, and AutoBench~\cite{qiu2024autobench} proposes automated HDL testbench generation and evaluation. Closer to our own tooling, MCY~\cite{yosyshq2021mcy} is a general-purpose, actively maintained mutation-coverage tool built on the same Yosys toolchain our own PPA flow uses (Section~\ref{sec:related}): given a design and a self-checking testbench, it generates post-synthesis netlist mutations, uses formal equivalence checking to discard mutants provably identical to the original before scoring, and reports testbench coverage over the survivors. That formal-filtering step is a more principled solution to a problem this paper's own methodology section (Section~\ref{sec:rigor}) reports hitting directly: our reference suite's mutant generator once excluded mutants via hand-authored equivalence reasoning in source comments, and when we tested that reasoning against the real hidden testbench, half of the excluded mutants turned out not to be equivalent at all. MCY targets arbitrary Yosys-synthesizable designs generally, not existing public LLM RTL-generation benchmarks' own shipped testbenches specifically; applying MCY-style formal mutant-equivalence filtering to our own or an audited benchmark's mutant set, rather than the simulation-only kill rate both currently report, is future work this comparison makes concrete rather than a difference we currently claim credit for closing. None of these four --- Huang~et~al., Mantra, AutoBench, or MCY --- targets an existing public LLM RTL-generation benchmark's own shipped testbenches, which is this paper's narrower and more specific contribution.
+The prevailing paradigm for evaluating large language models on register-transfer-level (RTL) design predominantly assesses the functional correctness of generated code. VerilogEval~\cite{liu2023verilogeval} established this framework utilizing a suite of tasks derived from the HDLBits teaching platform, evaluated via simulation testbenches under a pass@k protocol; its subsequent iteration~\cite{pinckney2024revisiting} expanded to specification-to-RTL generation, introduced in-context prompting, and implemented granular failure classification. RTLLM~\cite{lu2024rtllm} adopted a complementary approach, originally curating thirty designs encompassing arithmetic and logic circuits, each formalized as a triplet comprising a natural-language specification, a testbench, and a human-authored reference; the project's public repository has since expanded to fifty designs under the same MIT license, released by the authors as RTLLM v2.0~\cite{liu2025openllmrtl}, and is the primary target of the external audit reported in Section~\ref{sec:audit-results}. RTLLM's own evaluation flow synthesizes generated RTL and reports post-synthesis PPA (worst-negative-slack, area, and power) against its reference designs, so it is not a correctness-only benchmark; what it does not report is a mutation-kill or equivalent systematic fault-coverage measurement of its own testbenches' rigor, which is exactly the property Table~\ref{tab:related} and Section~\ref{sec:audit-results} address. Notably, RTLLM's own authors have separately identified benchmark-quality erosion as a problem worth solving: RTL-BenchMT~\cite{wang2026rtlbenchmt}, from the same group, proposes an agentic framework that dynamically detects flawed benchmark cases and revises them to guard against overfitting. This is a genuinely different mechanism from ours --- ongoing, first-party revision of a benchmark's own cases, rather than a one-shot, third-party mutation audit of testbench sensitivity on a fixed snapshot --- but it is independent evidence, from inside the benchmark's own maintaining lab, that the concern this paper raises about testbench and task quality is one the field is starting to treat as a first-class problem rather than something we are alone in flagging. These foundational benchmarks codified a critical distinction: syntactic validity diverges significantly from functional correctness. Our own campaign illustrates the same gap concretely: even our highest-scoring model, GPT-5, passes only 43 of 60 (72\%) Track A tasks (Section~\ref{sec:results}), and Section~\ref{sec:limitations} reports that 78.6\% of failing submissions that produced any code at all fail before ever reaching simulation, at Stage~0 lint. Neither VerilogEval nor RTLLM reports a mutation-kill floor for its own testbenches --- the gap this paper's audit methodology is designed to measure. Mutation testing itself predates this literature by decades, originating in software engineering with DeMillo, Lipton, and Sayward's foundational proposal to inject faults into a program and measure what fraction a test suite detects~\cite{demillo1978hints}. Prior work has already carried that idea into hardware verification, outside the LLM-benchmark literature: Huang~et~al.~\cite{huang2015mutation} apply mutation analysis to qualify hardware testbench quality, Mantra~\cite{wu2023mantra} derives RTL mutation operators from real reported bugs, and AutoBench~\cite{qiu2024autobench} proposes automated HDL testbench generation and evaluation. 
+Closer to our own tooling, MCY~\cite{yosyshq2021mcy} is a general-purpose mutation-coverage tool
+built on the same Yosys toolchain as our PPA flow. It mutates the post-synthesis netlist and, in its
+documented setup, runs both the user's testbench and a formal equivalence check on each mutant,
+excluding from coverage any mutant the check cannot distinguish from the original. That filtering
+addresses a problem we hit directly: our reference suite's mutant generator once excluded mutants
+using hand-written equivalence reasoning in source comments, and when we tested that reasoning
+against the real hidden testbench, half of those mutants turned out not to be equivalent. Our
+external audit now includes its own equivalence check (Section~\ref{sec:audit-method}), which
+differs from MCY's in four ways. First, our mutants are textual edits to the RTL source rather than
+changes to a synthesized netlist. Second, MCY uses a user-written check for each design---with
+assumptions stating which inputs and outputs the specification cares about---and its documented
+example is a bounded model check; ours runs one generic check on every design with unconstrained
+inputs and excludes a mutant only on an unbounded proof from two start states. Third, that choice
+comes at a cost: we need no per-design setup and claim no equivalence without a proof, but we cannot
+express a specification's don't-cares, so a difference the specification permits still shows up as a
+counterexample. Fourth, our strict rate does not depend on this check, because it counts a survivor
+only when simulation shows a difference; the documented MCY flow, by contrast, uses the formal
+result to decide what counts. We have not run MCY on these designs.
+ None of these four --- Huang~et~al., Mantra, AutoBench, or MCY --- targets an existing public LLM RTL-generation benchmark's own shipped testbenches, which is this paper's narrower and more specific contribution.
 
 Table~\ref{tab:related} summarizes recent RTL-generation and system-level LLM benchmarks against
 two properties central to this paper: whether the benchmark reports a mutation-testing (or
@@ -812,7 +955,7 @@ NVIDIA's CVDP~\cite{pinckney2025cvdp} takes a substantially broader approach, sp
 
 Research engaging with post-synthesis metrics has predominantly approached the problem from predictive modeling rather than generation scoring. MetRex~\cite{abdelatty2025metrex} compiled a comprehensive dataset of Verilog designs correlated with post-synthesis area, delay, and static power to evaluate whether models can infer these metrics from source code, while related frameworks like RocketPPA~\cite{abdollahi2025rocketppa} train models for code-level PPA prediction. Although these works advance metric estimation, they do not evaluate the physical viability of generated designs executed through an actual synthesis flow, nor do they address testbench rigor. GateTruth's own reference suite enforces a rigidly deterministic pipeline --- a single pinned container image identified by a maintainer-set build marker rather than a content hash (Section~\ref{sec:rigor}), uniform liberty and clock targets per task, a fixed Yosys-plus-OpenSTA path, and SHA-256 integrity checksums over canonical-JSON results --- so that PPA comparisons produced by it are reproducible directly from the recorded submission and pinned image.
 
-In summary, GateTruth is, to our knowledge, the first tool to apply mutation-testing certification to existing public RTL-generation benchmarks and report the result, and the first to combine that audit methodology with a mutation-certified reference implementation, permissively licensed and intended for open publication (Section~\ref{sec:limitations}), used to validate it before external application (self-certified under a published protocol by this paper's sole author, not independently reviewed; Section~\ref{sec:limitations}). It uniquely combines: (a) a deterministic, seeded mutation-audit protocol applicable to any RTL benchmark with a golden reference and a runnable testbench; (b) an explicit, non-silent policy for benchmarks or designs that cannot be audited (\texttt{unsupported} status, or a documented structural finding, rather than a misleading score); (c) a 68-task, dual-track reference suite, intended for open publication, in which the same protocol is applied to every one of the suite's 60 Track A testbenches before external use, certifying 46 of them and reporting the remaining 14 as a genuine finding rather than omitting them; (d) an RTL-to-PPA synthesis-and-timing flow whose manifest schema enforces determinism as a contract and which we have spot-checked, not proven exhaustively per task (Section~\ref{sec:rigor}), underlying that reference suite's independent, secondary contribution as a model/agent benchmark; and (e) a temporal sensitivity rerun showing that the per-call output-token budget --- a parameter most RTL benchmarks neither vary nor report --- coincided with a leaderboard reordering, which we surfaced by applying the same scepticism to our own instrument that the audit applies to others', while disclosing the confounds (Section~\ref{sec:limitations}) that keep this from being a controlled, single-variable result.
+In summary, GateTruth is, to our knowledge, the first tool to apply mutation-testing certification to existing public RTL-generation benchmarks and report the result, and the first to combine that audit methodology with a mutation-certified reference implementation, permissively licensed and publicly available (Section~\ref{sec:limitations}), used to validate it before external application (self-certified under a published protocol by this paper's sole author, not independently reviewed; Section~\ref{sec:limitations}). It uniquely combines: (a) a deterministic, seeded mutation-audit protocol applicable to any RTL benchmark with a golden reference and a runnable testbench; (b) an explicit, non-silent policy for benchmarks or designs that cannot be audited (\texttt{unsupported} status, or a documented structural finding, rather than a misleading score); (c) a 68-task, dual-track, publicly available reference suite in which the same protocol is applied to every one of the suite's 60 Track A testbenches before external use, certifying 46 of them and reporting the remaining 14 as a genuine finding rather than omitting them; (d) an RTL-to-PPA synthesis-and-timing flow whose manifest schema enforces determinism as a contract and which we have spot-checked, not proven exhaustively per task (Section~\ref{sec:rigor}), underlying that reference suite's independent, secondary contribution as a model/agent benchmark; and (e) a temporal sensitivity rerun showing that the per-call output-token budget --- a parameter most RTL benchmarks neither vary nor report --- coincided with a leaderboard reordering, which we surfaced by applying the same scepticism to our own instrument that the audit applies to others', while disclosing the confounds (Section~\ref{sec:limitations}) that keep this from being a controlled, single-variable result.
 
 \appendix
 
@@ -877,12 +1020,11 @@ dependent on our aggregation choices.
 \section{Per-Design RTLLM v2.0 Audit Results}
 \label{app:perdesign}
 
-Section~\ref{sec:audit-results} reports aggregates. Because those aggregates are this paper's
-headline external claim, Table~\ref{tab:perdesign} gives the complete per-design evidence they are
+Section~\ref{sec:audit-results} reports aggregates. For the raw aggregates, Table~\ref{tab:perdesign} gives the complete per-design evidence they are
 computed from --- every one of RTLLM v2.0's 50 designs, its mutant count, the kill/survive/
 indeterminate split, and whether its baseline passed as shipped or required the documented
 compile-time module alias of Section~\ref{sec:audit-method}. A reader can recompute the median
-(74.0\%), the pooled rate (56.8\%), and the below-floor count (33 of 46) directly from this table
+(74.0\%), the pooled raw rate (56.8\%), and the raw below-floor count (\FactsBelowNinetyFive{} of \FactsAudited{}) directly from this table
 without access to our repository. Every figure here is generated from the raw per-design JSON by
 \texttt{paper/data/generate\_audit\_appendix.py} rather than transcribed, so the table cannot drift
 from the underlying measurements. Designs are ordered by kill rate to make the distribution legible;
@@ -892,7 +1034,7 @@ Section~\ref{sec:limitations} rather than a chosen cutoff.
 
 \begin{table}[tbp]
 \centering
-\caption{Per-design mutation-kill results for all 50 RTLLM v2.0 designs at vendor commit
+\caption{Per-design raw mutation-kill results for all 50 RTLLM v2.0 designs at vendor commit
 \texttt{41b26896e33b536940116a975626455eed3de65e}, seed \texttt{20260729}, Icarus Verilog 12.0,
 sequential execution. ``Indet.'' counts mutants that timed out twice and are charged against the
 kill rate rather than dropped. The \FactsUnsupported{} \texttt{unsupported} designs failed baseline validation and
@@ -900,6 +1042,19 @@ are excluded from every aggregate in this paper.}
 \label{tab:perdesign}
 \scriptsize
 \input{data/build/audit_per_design.tex}
+\end{table}
+
+For each of the \StrictDesigns{} audited designs, Table~\ref{tab:perdesign-strict} adds its
+description's reset class, simulation kills, observable survivors counted under that class, and
+strict rate alongside the raw rate.
+
+\begin{table}[tbp]
+\centering
+\caption{Strict mutation-kill rate and reset class per audited design. Mid-run reset counts only for
+designs classed ``allowed''.}
+\label{tab:perdesign-strict}
+\scriptsize
+\input{data/build/strict_per_design.tex}
 \end{table}
 
 \section{Per-Model Failure-Stage Taxonomy}

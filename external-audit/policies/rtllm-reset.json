@@ -1,0 +1,251 @@
+{
+  "schema_version": "1.0",
+  "benchmark": "rtllm",
+  "vendor_commit": "41b26896e33b536940116a975626455eed3de65e",
+  "rule": "preregistration/RESET_RULE.md",
+  "rule_sha256": "7af7d27479a1eb2df02c42f31ca20f8ab37093f7a7b889b13bc0adfcfd9b5b0f",
+  "thresholds_source": "preregistration/PREREGISTRATION_GATETRUTH.md",
+  "floor_percent": 95.0,
+  "thresholds": {
+    "pass_at_least": 0.6,
+    "fail_below": 0.5
+  },
+  "designs": {
+    "JC_counter": {
+      "reset": "ALLOWED",
+      "spec_text": "falling edge of the reset signal ... counter value (Q) is set to 0"
+    },
+    "LFSR": {
+      "reset": "ALLOWED",
+      "spec_text": "if the reset (rst) is high, the register is initialized to zero"
+    },
+    "LIFObuffer": {
+      "reset": "ALLOWED",
+      "spec_text": "If the reset (Rst) signal is high, the stack is cleared"
+    },
+    "RAM": {
+      "reset": "ALLOWED",
+      "spec_text": "negative edge of the reset signal ... all memory locations ... cleared to 0"
+    },
+    "ROM": {
+      "reset": "NO_RESET"
+    },
+    "accu": {
+      "reset": "SILENT",
+      "spec_text": "Active-low reset signal."
+    },
+    "adder_16bit": {
+      "reset": "NO_RESET"
+    },
+    "adder_32bit": {
+      "reset": "NO_RESET"
+    },
+    "adder_8bit": {
+      "reset": "NO_RESET"
+    },
+    "adder_bcd": {
+      "reset": "NO_RESET"
+    },
+    "adder_pipe_64bit": {
+      "reset": "SILENT",
+      "spec_text": "registers are controlled by the clock (clk) and reset (rst_n) signals"
+    },
+    "alu": {
+      "reset": "NO_RESET"
+    },
+    "barrel_shifter": {
+      "reset": "NO_RESET"
+    },
+    "calendar": {
+      "reset": "ALLOWED",
+      "spec_text": "positive edge of the reset signal ... sets the seconds value to 0"
+    },
+    "comparator_3bit": {
+      "reset": "NO_RESET"
+    },
+    "comparator_4bit": {
+      "reset": "NO_RESET"
+    },
+    "counter_12": {
+      "reset": "ALLOWED",
+      "spec_text": "resets to 0 when the reset signal (rst_n) is active"
+    },
+    "div_16bit": {
+      "reset": "NO_RESET"
+    },
+    "edge_detect": {
+      "reset": "SILENT",
+      "spec_text": "Reset signal (active low)."
+    },
+    "fixed_point_adder": {
+      "reset": "NO_RESET"
+    },
+    "fixed_point_substractor": {
+      "reset": "NO_RESET"
+    },
+    "float_multi": {
+      "reset": "ALLOWED",
+      "spec_text": "The counter is reset to zero on the rst signal"
+    },
+    "freq_div": {
+      "reset": "ALLOWED",
+      "spec_text": "On every positive edge of CLK_in or RST, if RST is active, CLK_50 is set to 0"
+    },
+    "freq_divbyeven": {
+      "reset": "ALLOWED",
+      "spec_text": "When the reset signal (rst_n) is low, the counter and ... clk_div are initialized to zero"
+    },
+    "freq_divbyfrac": {
+      "reset": "SILENT",
+      "spec_text": "Active low reset signal to initialize the module."
+    },
+    "freq_divbyodd": {
+      "reset": "SILENT",
+      "spec_text": "The active low reset signal rst_n initializes the counters and the clock divider outputs"
+    },
+    "fsm": {
+      "reset": "ALLOWED",
+      "spec_text": "positive edge of CLK or RST, if RST is active, the output signal MATCH is set to 0"
+    },
+    "instr_reg": {
+      "reset": "ALLOWED",
+      "spec_text": "if the reset (rst) signal is low, both registers are initialized to zero"
+    },
+    "multi_16bit": {
+      "reset": "ALLOWED",
+      "spec_text": "falling edge of the reset signal ... shift count register (i) is set to 0"
+    },
+    "multi_8bit": {
+      "reset": "NO_RESET"
+    },
+    "multi_booth_8bit": {
+      "reset": "ALLOWED",
+      "spec_text": "positive edge of the reset signal ... If the reset signal (reset) is high, two 16-bit registers ..."
+    },
+    "multi_pipe_4bit": {
+      "reset": "ALLOWED",
+      "spec_text": "falling edge of the reset signal ... product output (mul_out) is set to 0"
+    },
+    "multi_pipe_8bit": {
+      "reset": "SILENT",
+      "spec_text": "Defined as 0 for chip reset and 1 for reset signal inactive."
+    },
+    "parallel2serial": {
+      "reset": "SILENT",
+      "spec_text": "Defined as 0 for reset ...; If the reset signal (rst_n) is high, the register (cnt) is incremented by 1"
+    },
+    "pe": {
+      "reset": "ALLOWED",
+      "spec_text": "positive edge of the reset signal ... register (c) is set to 0"
+    },
+    "pulse_detect": {
+      "reset": "ALLOWED",
+      "spec_text": "In the reset condition (~rst_n), set the state register to the initial state"
+    },
+    "right_shifter": {
+      "reset": "NO_RESET"
+    },
+    "sequence_detector": {
+      "reset": "ALLOWED",
+      "spec_text": "When reset is high, the state machine returns to the IDLE state, resetting the detection process"
+    },
+    "serial2parallel": {
+      "reset": "SILENT",
+      "spec_text": "Reset signal (active low)."
+    },
+    "signal_generator": {
+      "reset": "ALLOWED",
+      "spec_text": "On reset, indicated by ~rst_n, the state register is cleared to 0"
+    },
+    "square_wave": {
+      "reset": "NO_RESET"
+    },
+    "sub_64bit": {
+      "reset": "NO_RESET"
+    },
+    "synchronizer": {
+      "reset": "ALLOWED",
+      "spec_text": "falling edge of reset signal B (brstn) ... dataout is set to 0"
+    },
+    "traffic_light": {
+      "reset": "ALLOWED",
+      "spec_text": "negative edge of the reset signal ... If (!rst_n), the counter is set to 10"
+    },
+    "up_down_counter": {
+      "reset": "ALLOWED",
+      "spec_text": "If the reset signal is active, the counter resets to zero"
+    },
+    "width_8to16": {
+      "reset": "ALLOWED",
+      "spec_text": "On reset, indicated by !rst_n, the data_out register is cleared to 0"
+    }
+  },
+  "interfaces": {
+    "float_multi": {
+      "added": "after-partial-counts",
+      "reason": "Yosys rejects the mixed event list (Amendment 2, made after partial counts for 18 designs, before the headline).",
+      "top": "float_multi",
+      "inputs": [
+        [
+          "clk",
+          1
+        ],
+        [
+          "rst",
+          1
+        ],
+        [
+          "a",
+          32
+        ],
+        [
+          "b",
+          32
+        ]
+      ],
+      "outputs": [
+        [
+          "z",
+          32
+        ]
+      ]
+    },
+    "synchronizer": {
+      "added": "after-headline",
+      "reason": "Yosys rejects the reference, which tests brstn under negedge arstn (Amendment 3, made after the headline was seen).",
+      "top": "verified_synchronizer",
+      "inputs": [
+        [
+          "clk_a",
+          1
+        ],
+        [
+          "clk_b",
+          1
+        ],
+        [
+          "arstn",
+          1
+        ],
+        [
+          "brstn",
+          1
+        ],
+        [
+          "data_in",
+          4
+        ],
+        [
+          "data_en",
+          1
+        ]
+      ],
+      "outputs": [
+        [
+          "dataout",
+          4
+        ]
+      ]
+    }
+  }
+}

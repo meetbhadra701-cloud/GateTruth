@@ -1,0 +1,127 @@
+{
+  "baseline": {
+    "killed_by": null,
+    "verdict": "pass"
+  },
+  "generation_flag": "-g2012",
+  "indeterminate": 0,
+  "kill_rate": 25.0,
+  "killed": 2,
+  "mutants_total": 8,
+  "notes": "baseline passed under Icarus -g2012 after temporary module alias verified_adder_16bit -> adder_16bit",
+  "operator_counts": {
+    "bitwise_inversion": 6,
+    "output_inversion": 2
+  },
+  "per_mutant": [
+    {
+      "description": "or becomes xor",
+      "id": "rtllm_adder_16bit-m002",
+      "killed_by": null,
+      "observable": {
+        "power_up_reset_only": false,
+        "with_midrun_reset": false
+      },
+      "operator": "bitwise_inversion",
+      "verdict": "survived"
+    },
+    {
+      "description": "or becomes xor",
+      "id": "rtllm_adder_16bit-m000",
+      "killed_by": null,
+      "observable": {
+        "power_up_reset_only": false,
+        "with_midrun_reset": false
+      },
+      "operator": "bitwise_inversion",
+      "verdict": "survived"
+    },
+    {
+      "description": "or becomes xor",
+      "id": "rtllm_adder_16bit-m004",
+      "killed_by": null,
+      "observable": {
+        "power_up_reset_only": false,
+        "with_midrun_reset": false
+      },
+      "operator": "bitwise_inversion",
+      "verdict": "survived"
+    },
+    {
+      "description": "or becomes xor",
+      "id": "rtllm_adder_16bit-m001",
+      "killed_by": null,
+      "observable": {
+        "power_up_reset_only": false,
+        "with_midrun_reset": false
+      },
+      "operator": "bitwise_inversion",
+      "verdict": "survived"
+    },
+    {
+      "description": "continuous output is inverted",
+      "id": "rtllm_adder_16bit-m007",
+      "killed_by": "tb",
+      "operator": "output_inversion",
+      "verdict": "killed"
+    },
+    {
+      "description": "or becomes xor",
+      "id": "rtllm_adder_16bit-m003",
+      "killed_by": null,
+      "observable": {
+        "power_up_reset_only": false,
+        "with_midrun_reset": false
+      },
+      "operator": "bitwise_inversion",
+      "verdict": "survived"
+    },
+    {
+      "description": "or becomes xor",
+      "id": "rtllm_adder_16bit-m005",
+      "killed_by": null,
+      "observable": {
+        "power_up_reset_only": false,
+        "with_midrun_reset": false
+      },
+      "operator": "bitwise_inversion",
+      "verdict": "survived"
+    },
+    {
+      "description": "continuous output is inverted",
+      "id": "rtllm_adder_16bit-m006",
+      "killed_by": "tb",
+      "operator": "output_inversion",
+      "verdict": "killed"
+    }
+  ],
+  "reset_rule": {
+    "class": "NO_RESET",
+    "clocks": [],
+    "golden_self_check": "ok",
+    "interface_origin": "yosys",
+    "kill_rate": 100.0,
+    "killed_by_simulation": 2,
+    "observable_survivors": {
+      "power_up_reset_only": 0,
+      "with_midrun_reset": 0
+    },
+    "resets": [],
+    "undecided": 0
+  },
+  "schema_version": "1.0",
+  "seed": 20260729,
+  "source_sha256": "d5c1fb4f9306b5d14c908eac05d74ed971620f53d33ae6293a71a7451c474cfe",
+  "status": "audited",
+  "suite": "rtllm",
+  "survived": 6,
+  "task_id": "adder_16bit",
+  "testbench_sha256": "5f48355ae0dac83362b9961724d817980426815e6310f9c76205fb83fdbeb19d",
+  "tool_versions": {
+    "harness_git": "f327624",
+    "iverilog": "Icarus Verilog version 12.0 (stable) (v12_0)",
+    "python": "3.11.2",
+    "yosys": "Yosys 0.66+228 (git sha1 95b5e4360, Release, Clang /usr/bin/clang++ 18.1.8)"
+  },
+  "vendor_commit": "41b26896e33b536940116a975626455eed3de65e"
+}
