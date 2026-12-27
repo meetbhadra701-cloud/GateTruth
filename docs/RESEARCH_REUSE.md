@@ -1,7 +1,7 @@
 # Using GateTruth in independent research
 
-**Paper:** [GateTruth: Auditing the Rigor of RTL Design Benchmarks via Mutation Testing](https://arxiv.org/abs/2608.12635) (2026).  
-**Software:** [GitHub repository](https://github.com/meetbhadra701-cloud/GateTruth) (Apache-2.0).  
+**Paper:** [GateTruth: Auditing the Rigor of RTL Design Benchmarks via Mutation Testing](https://arxiv.org/abs/2608.12635) (2026).\
+**Software:** [GitHub repository](https://github.com/meetbhadra701-cloud/GateTruth) (Apache-2.0).\
 **Machine-readable citation:** [CITATION.cff](../CITATION.cff).
 
 GateTruth asks a narrower question than "is this RTL benchmark correct?": *when a specified fault is introduced into a reference RTL implementation, does a particular testbench detect it?*
