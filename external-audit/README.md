@@ -390,7 +390,8 @@ The six unsupported designs are:
 - `clkgenerator`: Icarus rejects the output-port connection during elaboration.
 - `freq_divbyodd`: Icarus rejects a continuous assignment driving a `reg`.
 - `multi_8bit`: Icarus rejects the shipped `for` loop syntax.
-- `radix2_div`: the unmodified golden fails its shipped functional check.
+- `radix2_div`: the unmodified reference fails under Icarus because of a race in the shipped
+  testbench, and passes under Verilator (`results/rtllm/race-check/`).
 - `ring_counter`: Icarus rejects the `reg` drive and requires SystemVerilog for
   the testbench's whole-array assignment.
 

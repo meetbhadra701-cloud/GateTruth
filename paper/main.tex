@@ -144,12 +144,10 @@ testbench whose strict mutation-kill rate falls below the \StrictFloorPct\% floo
 reset counted only where the design's description states what reset does (verdict against our fixed
 thresholds: \StrictWeakVerdict{}). In \StrictZeroKill{} designs, the testbench kills no mutants even
 though observable ones exist.
-Among the four
-designs that do not pass baseline validation and are therefore excluded from the 46, one is
-excluded for a notable reason distinct from the rest: its own shipped golden reference fails its
-own shipped testbench outright --- plus a documented structural finding,
-rather than a silent gap, for why an equivalent measurement against NVIDIA's CVDP benchmark is
-not currently possible from its public release. Fourth, a methodological result that emerged from
+The four
+designs that do not pass baseline validation are excluded from the 46, each with a stated reason. We
+also document, as a structural finding rather than a silent gap, why an equivalent measurement
+against NVIDIA's CVDP benchmark is not currently possible from its public release. Fourth, a methodological result that emerged from
 auditing our own instrument rather than someone else's: the per-call output-token budget, a
 parameter most RTL benchmarks neither vary nor report, may be able to reorder a leaderboard.
 When we raised that cap from 4096 to 16{,}384 tokens, one evaluated model moved from fifth place to
@@ -378,7 +376,7 @@ permits and Verilog-2001 does not. Both compile and pass their own testbenches u
 100\%). Excluding them was our defect, not the vendor's.
 
 Of the four designs that remain unsupported under \texttt{-g2012}, the diagnostics separate them
-into three distinct classes, and conflating these would misattribute blame. \texttt{asyn\_fifo} and
+into two distinct classes, and conflating these would misattribute blame. \texttt{asyn\_fifo} and
 \texttt{ring\_counter} fail with messages Icarus prefixes \texttt{sorry:} --- \texttt{break
 statements not supported} and \texttt{Assignment to an entire array or to an array slice is not yet
 supported} --- which is the simulator's marker for a construct it has not implemented, as distinct
@@ -388,22 +386,20 @@ failures; we examined it and do \emph{not} treat this as a golden-reference defe
 testbench samples the clock in the same simulation instant in which the design under test toggles
 it (both on a 5-time-unit period, with no \texttt{timescale} declared in either file), so the
 failure count reflects event-ordering that Verilog leaves undefined rather than a functional
-mismatch. A different simulator could report zero failures. Only the fourth,
-\texttt{radix2\_div}, is a substantive finding, and it is discussed next.
+mismatch. The same unmodified files pass under
+Verilator 5.051 devel (rev \texttt{v5.050-40-g6c20fdb7b}).
+The fourth, \texttt{radix2\_div}, fails for a similar reason.
 
-\texttt{radix2\_div} is the one unsupported design we treat as a consequential finding rather than a
-tooling gap: its \emph{unmodified golden reference fails its own shipped testbench}, independent of
-anything GateTruth's mutation engine does. Its own self-checking harness reports three failing
-vectors and terminates with its own \texttt{===========Failed===========} banner; two recorded
-mismatches are \texttt{dividend=123, divisor=123, expected=0001, got=6400} and
-\texttt{dividend=156, divisor=10, expected=00f6, got=faf1}. We quote them because the magnitude of
-the discrepancy is itself evidence about the failure's nature: $123/123 = 1$ matches the testbench's
-own expected value, and the observed results are not plausible uninitialized-signal or event-ordering
-artifacts but definitively wrong quotients --- which is precisely the distinction that leads us to
-treat \texttt{clkgenerator} differently above. We confirmed the failure is not an artifact of the
-generation flag by reproducing it identically under both \texttt{-g2001} and \texttt{-g2012}. It
-remains a single-simulator observation, and we scope it as such throughout
-(Section~\ref{sec:limitations}); we have not cross-checked it under a second simulator.
+Under Icarus, \texttt{radix2\_div}'s unmodified reference fails three of the eight vectors in its own
+shipped testbench (for example, \texttt{dividend=123, divisor=123, expected=0001, got=6400}). We
+previously called these results wrong quotients and treated the failure as a finding about RTLLM.
+That was our error. After the first vector, the testbench changes the inputs at the same simulation
+instant as the rising clock edge, so what the reference samples depends on event ordering that
+Verilog leaves undefined. When we delayed those input changes by 1~ns and changed nothing else, the
+reference passed all eight vectors under Icarus. With only the module alias applied, the shipped
+files also pass under Verilator 5.051 devel. The testbench has a race, but the failure is not evidence
+against the reference design. We keep the design \texttt{unsupported} because Icarus 12.0 is our
+reported condition. The check is in \texttt{external-audit/results/rtllm/race-check/}.
 
 \begin{table}[h]
 \centering
@@ -706,7 +702,7 @@ results, and two of those still fell below \StrictFloorPct\%: \texttt{sequence\_
 
 \paragraph{Repository visibility.} The GitHub repository is public and Apache-2.0 licensed. The hidden scoring vectors of our own suite are not part of it: they remain privately held for the contamination-resistance reasons given in Section~\ref{sec:rigor}, so a third party can reproduce the external audit and the non-scoring pipeline stages from the public repository, but not the private correctness-gate verdicts.
 
-\paragraph{Sensitivity is not the same as correctness.} A high kill rate establishes that a testbench is sensitive to the specific faults injected; it does not establish that the testbench's own oracle (the golden reference and the pass/fail check itself) is correct, nor that a testbench with a high kill rate would correctly accept every valid alternative implementation (specificity, or false-rejection rate, in the terminology of software mutation testing). RTLLM's \texttt{radix2\_div} illustrates the first point directly, and does so before mutation even begins: its unmodified golden reference already fails its own testbench, so the design never clears baseline validation and no mutant is ever injected into it (it is reported \texttt{unsupported}, with zero mutants generated). A testbench whose own reference fails it cannot be assigned a meaningful kill rate at all, which is a sharper version of the same point --- sensitivity is undefined when the oracle is already wrong. We do not attempt to measure false-rejection rate in this work, since it would require independently correct alternative implementations or a formal specification per design, neither of which is available for RTLLM's designs; this is future work, not a property this audit currently reports.
+\paragraph{Sensitivity is not the same as correctness.} A high kill rate establishes that a testbench is sensitive to the specific faults injected; it does not establish that the testbench's own oracle (the golden reference and the pass/fail check itself) is correct, nor that a testbench with a high kill rate would correctly accept every valid alternative implementation (specificity, or false-rejection rate, in the terminology of software mutation testing). RTLLM's \texttt{radix2\_div} shows why this matters: under Icarus, a race in its testbench makes it reject its own unmodified reference (Section~\ref{sec:audit-results}), so no mutant is ever injected into it and it gets no kill rate. All kill rates in this audit come from one simulator, Icarus 12.0, and a testbench with a race could behave differently under another. We do not attempt to measure false-rejection rate in this work, since it would require independently correct alternative implementations or a formal specification per design, neither of which is available for RTLLM's designs; this is future work, not a property this audit currently reports.
 
 \paragraph{Mutant generation, equivalence, and the role of the seed.} GateTruth's generator deterministically enumerates every site that matches the text patterns of its fixed generic operator set; no sampling of mutants occurs, so the fixed seed governs only execution order (relevant to how simulation timeouts interact with per-run budgets under sequential execution, Section~\ref{sec:rigor}), not which or how many mutants are generated. These patterns are literal: the reset operator matches only a signal named \texttt{rst}, so in RTLLM it reached 4 of 72 reset conditions.
 In a separate check, we added reset, enable, comparison, logic, bitwise, increment and assignment
