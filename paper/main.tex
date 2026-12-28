@@ -757,9 +757,9 @@ qualify one of our claims and sharpen another.
 
 For \texttt{square\_wave} (6 mutants) and \texttt{adder\_8bit} (1 mutant) the 0\% is severe and the
 small denominators do not soften it, because of \emph{which} faults survive. \texttt{square\_wave}'s
-survivors include two \texttt{blocking\_output\_inversion} mutants --- a combinational output
-assignment inverted outright --- plus a \texttt{comparator\_boundary\_flip} turning an equality into
-an inequality. \texttt{adder\_8bit}'s single mutant is an \texttt{output\_inversion}: its sum output
+survivors include two \texttt{assignment\_hold} mutants whose output never toggles, so the testbench
+accepts a square-wave generator that produces no wave, plus a \texttt{comparator\_boundary\_flip}
+turning an equality into an inequality. \texttt{adder\_8bit}'s single mutant is an \texttt{output\_inversion}: its carry output
 inverted. A testbench that accepts an inverted primary output is not making a weak measurement, it
 is making no measurement of that output at all, and one such survivor establishes that as firmly as
 twenty would. We therefore \emph{withdraw} the mitigating framing that \texttt{adder\_8bit}'s
